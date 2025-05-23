@@ -1,6 +1,6 @@
 # Welcome to the DBMSKuna Wiki!
 
-This is the official Wiki for the DBMSKuna project, developed for the course CS2702 - Database Systems II at UTEC.  
+This is the official Wiki for the DBMSKuna project, developed for the course CS2702 - Database II at UTEC.  
 The main goal of the project is to design and implement a **Multimodal Database System** supporting advanced indexing techniques for structured and unstructured data.
 
 ## 📌 Project Overview
