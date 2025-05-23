@@ -5,7 +5,7 @@ The main goal of the project is to design and implement a **Multimodal Database 
 
 ## 📌 Project Overview
 
-In this project, we explore how to efficiently organize and index large volumes of data using techniques like **Sequential File, ISAM, Extendible Hashing, B+ Tree, and R-Tree**, and we integrate them into a mini SQL backend and API system using Python.
+In this project, we explore how to efficiently organize and index large volumes of data using techniques like **AVL-Tree, ISAM, Extendible Hashing Ttree, B+ Tree, and R-Tree**, and we integrate them into a mini SQL backend and API system using Python.
 
 ## 🚀 Getting Started
 
