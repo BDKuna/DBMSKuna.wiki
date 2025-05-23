@@ -6,10 +6,10 @@ Used for ordered datasets. Insertion is buffered and periodically reorganized.
 ## ✅ [ISAM](ISAM)
 Two-level static index with overflow pages.
 
-## ✅ [Extendible Hashing](Extendible Hashing)
+## ✅ [Extendible-Hashing](Extendible-Hashing)
 Handles dynamic hash-based indexing with directory and bucket structures.
 
-## ✅ [B+ Tree](B+ Tree)
+## ✅ [B+Tree](B+Tree)
 Multi-level balanced tree, efficient for range queries.
 
 ## ✅ [R-Tree](R-Tree)
