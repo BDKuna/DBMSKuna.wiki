@@ -21,8 +21,18 @@ INSERT INTO Customer VALUES(735289, 'Quenta', '742 Evergreen Terrace, Springfiel
 ```
 - Data selection
 ```sql
-SELECT * FROM Customer WHERE ID = 101;
+SELECT * FROM Customer WHERE ID = 735289;
 SELECT Name, Address FROM Customer WHERE Location WITHIN CIRCLE (38.538254, -87.682953, 5.0) ORDER BY Name;
 SELECT Name, Address FROM Customer WHERE Location WITHIN RECTANGLE (35.739125, -89.925284, 42.681854, -85.276781) LIMIT 5;
 SELECT Name, Address FROM Customer WHERE Location KNN (2.624, 6.525, 3);
+```
+- Data deletion
+```sql
+DELETE FROM Customer WHERE ID = 735289;
+DELETE FROM Customer WHERE Location WITHIN CIRCLE (38.538254, -87.682953, 5.0);
+```
+- Index creation and deletion
+```sql
+CREATE INDEX idx_address_avl ON Customer USING AVL (Address);
+DROP INDEX idx_address_avl ON Customer;
 ```
