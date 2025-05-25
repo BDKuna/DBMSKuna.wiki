@@ -6,14 +6,23 @@ We implemented a custom parser for SQL-like queries that supports:
 - Selection queries with filtering by key or range
 - Insert and delete commands
 
-Example:
+Examples:
 
+- Table creation and data insertion
 ```sql
 CREATE TABLE Customer (
     ID INT PRIMARY KEY INDEX HASH,
-    Name TEXT INDEX BTree,
-    Address TEXT,
+    Name VARCHAR(20) INDEX BTree,
+    Address VARCHAR(70),
     Location POINT INDEX RTree
 );
 
+INSERT INTO Customer VALUES(735289, 'Quenta', '742 Evergreen Terrace, Springfield, IL, USA', (39.791555, -89.650422));
+```
+- Data selection
+```sql
 SELECT * FROM Customer WHERE ID = 101;
+SELECT Name, Address FROM Customer WHERE Location WITHIN CIRCLE (38.538254, -87.682953, 5.0) ORDER BY Name;
+SELECT Name, Address FROM Customer WHERE Location WITHIN RECTANGLE (35.739125, -89.925284, 42.681854, -85.276781) LIMIT 5;
+SELECT Name, Address FROM Customer WHERE Location KNN (2.624, 6.525, 3);
+```
