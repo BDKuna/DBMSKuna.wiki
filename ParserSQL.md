@@ -10,7 +10,7 @@ We implemented a custom parser for SQL-like queries that supports:
 ## General information
 Each instruction is separated by a semicolon (`;`). If a instruction throws an error when executed, all the following intructions won't be executed.
 
-A single-line comment is starts with `--`.
+A single-line comment starts with `--`.
 
 A multi-line comment starts with `/*` and ends on the first instance of `*/`.
 
