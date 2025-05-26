@@ -87,4 +87,60 @@ elif isinstance(region, Circle):
     if region.contains(x, y):
         res.append(pos)
 ```
+## 📍 knnSearch(x, y, k):
+
+Devuelve los `k` registros más cercanos al punto `(x, y)` usando búsqueda espacial por proximidad.
+
+### Funcionamiento:
+* Se define el punto objetivo como un bounding box degenerado `(x, y, x, y)`.
+
+* La función `nearest()` de la librería `rtree` busca los `k` elementos más cercanos a ese punto.
+
+* Internamente, la librería realiza una búsqueda eficiente basada en el árbol R* y heurísticas de proximidad geométrica.
+
+```
+def knnSearch(self, x0: float, y0: float, k: int) -> list[int]:
+    return list(self.idx.nearest((x0, y0, x0, y0), num_results=k))
+```
+🎯 Esta función mejora la capacidad del sistema para trabajar con consultas tipo "¿cuáles son los más cercanos a este punto?" de forma rápida y precisa.
+
+## ⚠️ Limitaciones y observaciones de rendimiento
+ ### 📈 Variabilidad en tiempo de inserción:
+Durante las pruebas de rendimiento con 1000 inserciones, se observó un comportamiento inestable en los tiempos de inserción
+Este fenómeno se explica por:
+* Estrategias internas del R-Tree*: La estructura reorganiza nodos al detectar solapamientos o sobrecargas, realizando splits o reinserciones que aumentan el tiempo de inserción en ciertos puntos.
+* Persistencia en disco: A diferencia de estructuras en memoria, el R-Tree en esta implementación genera archivos `.idx y .dat` en disco. Cada inserción implica una escritura física, lo que agrega latencia variable dependiendo del sistema operativo y del estado del buffer de disco.
+* Llamadas a `insert()` en libspatialindex: Aunque usamos `self.idx.insert(...)`, esta llamada realiza varias operaciones internas (inserción lógica, escritura en el índice, actualización del árbol), cada una con su propio costo.
+🧠 Las inserciones son rápidas en promedio, pero ciertos registros causan reorganización y afectan el tiempo puntual.
+
+### 💾 Persistencia y reconstrucción
+El índice R-Tree se almacena automáticamente en disco, lo que permite su reutilización entre ejecuciones del sistema:
+```
+# Si existen archivos .idx y .dat, se reutiliza el índice
+if os.path.exists(path + '.idx') and os.path.exists(path + '.dat'):
+    self.idx = index.Index(path)
+else:
+    self.idx = index.Index(path, properties=props)
+```
+Esto implica que:
+* El índice no necesita reconstruirse desde cero al reiniciar el sistema.
+* Sin embargo, si el archivo se corrompe o se borra, se pierde el mapeo a las posiciones (`_key_to_pos`).
+* Para manejar esto, se usa `_rebuild_mapping()` que reescanea el R-Tree leyendo cada posición indexada y reconstruyendo el mapeo clave → posición en memoria.
+
+### Consideraciones finales
+* No es apto para claves con alta frecuencia de actualización o eliminación. Libspatialindex no realiza vacuum automático, y los nodos no se compactan fácilmente.
+* No es adecuado para datos altamente dinámicos con muchas inserciones/borrados aleatorios a gran escala sin mantenimiento.
+* La carga inicial (bulk insert) es mucho más eficiente que la inserción una a una.
+
+
+***
+
+Operación | Tiempo esperado | ¿Soporta duplicados? | Observación
+-- | -- | -- | --
+🔍 search(key) | O(1) (por diccionario interno) | ❌ No | Accede directamente al registro si fue insertado antes. No explora el árbol.
+❌ remove(key) | O(log n) | ❌ No | Elimina del R-Tree y del mapeo interno _key_to_pos, no del archivo físico.
+➕ add(key, pos) | O(log n) promedio, picos por reorganización | ❌ No | Insertar puede provocar splits o reinserciones internas. Se persiste en .idx/.dat.
+🔎 rangeSearch(region) | O(log n + m) | ✅ Sí | Soporta búsqueda por MBR o Circle. Para Circle se aplica filtrado post-procesamiento.
+📍 knnSearch(x, y, k) | O(log n) | ✅ Sí | Búsqueda de k vecinos más cercanos al punto (x, y). Muy eficiente para consultas por proximidad.
+
 
