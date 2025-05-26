@@ -7,6 +7,8 @@ We implemented a custom parser for SQL-like queries that supports:
 - Selection queries with filtering by key or range
 - Insert and delete instructions
 
+This page shows the usage of the SQL parser. A technical explanation of the inner workings of the parser can be seen [here]().
+
 ## General information
 Each instruction is separated by a semicolon (`;`). If a instruction throws an error when executed, all the following intructions won't be executed.
 
@@ -163,9 +165,9 @@ A value corresponding to the column's data type has to be written in the conditi
 Columns of type BOOL can be written by themselves and will function as `{column_name} = TRUE`.
 
 Columns of type POINT support the following conditions:
-- WITHIN RECTANGLE `WITHIN RECTANGLE`
-- WITHIN CIRCLE `WITHIN CIRCLE`
-- KNN `KNN`
+- WITHIN RECTANGLE (`WITHIN RECTANGLE`)
+- WITHIN CIRCLE (`WITHIN CIRCLE`)
+- KNN (`KNN`)
 
 The value needed in the right hand side depends on the operation.
 
