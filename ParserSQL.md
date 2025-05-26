@@ -7,7 +7,7 @@ We implemented a custom parser for SQL-like queries that supports:
 - Selection queries with filtering by key or range
 - Insert and delete instructions
 
-This page shows the usage of the SQL parser. A technical explanation of the inner workings of the parser can be seen [here]().
+This page shows the usage of the SQL parser. A technical explanation of the inner workings of the parser can be seen [here](ParserSQL-Technical-Explanation).
 
 ## General information
 Each instruction is separated by a semicolon (`;`). If a instruction throws an error when executed, all the following intructions won't be executed.
