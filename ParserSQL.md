@@ -20,7 +20,7 @@ If a float value is required, it must be explicitly declared as a float, even if
 
 A point value is declared as two floats inside parenthesis separated by a comma. For example: `(2.0, 2.0)`.
 
-Supported index types and data type can be seen [here]().
+Supported index types and data types can be seen [here]().
 
 Supported conditions can be seen [here]().
 
@@ -29,7 +29,7 @@ Tables are created with the `CREATE TABLE` instruction, followed by the table na
 
 Columns are defined by a column name, a data type, and optionally an index type. The primary key is specified via `PRIMARY KEY`. A table must have at least one column and exactly one primary key. If a column is of data type VARCHAR, the maximum length has to be specified.
 
-Supported index types and data type can be seen [here]().
+Supported index types and data types can be seen [here]().
 
 By default, a table's primary key has a HASH index.
 
@@ -44,6 +44,7 @@ CREATE TABLE Employees (
   EstablishmentLocation POINT INDEX RTREE
 );
 ```
+
 Full examples can be seen [here]().
 
 ## Table deletion
@@ -55,6 +56,8 @@ For example:
 ```sql
 DROP TABLE Employees;
 ```
+
+Full examples can be seen [here]().
 
 ## Data insertion
 Data is inserted using the `INSERT` instruction. The table is specificed via `INTO {table_name}`, after which the order of the columns may be specificed. The values to be inserted are specified with `VALUES`, followed by the values inside parenthesis separated by commas.
@@ -83,6 +86,7 @@ LIMIT 20;
 ```
 
 Full examples can be seen [here]().
+
 ## Data deletion
 Data is deleted using the `DELETE` instruction. The table to delete from is specified using `FROM {table_name}`, after which conditions may be (and probably should be) specified using `WHERE`. Only entries that fulfill the conditions will be deleted.
 
@@ -112,6 +116,7 @@ CREATE INDEX idx_salary ON Employees USING AVL (Salary);
 ```
 
 Full examples can be seen [here]().
+
 ## Index deletion
 An index is dropped using the `DROP INDEX` instruction, followed by the index name. The index's table is specified using `ON {table_name}`.
 
@@ -121,6 +126,56 @@ For example:
 ```sql
 DROP INDEX idx_salary ON Employees;
 ```
+
+Full examples can be seen [here]().
+
+## Supported data types and index types
+The supported data types are the following:
+- INT
+- FLOAT
+- VARCHAR
+- POINT
+- BOOL
+
+The supported index types are the following:
+- BTREEP
+- HASH
+- AVL
+- ISAM
+- RTREE
+
+INT, FLOAT, and VARCHAR columns support all indexes except for the RTree index. POINT columns only support the RTree index.
+
+## Supported conditions
+
+Many conditions may be specified, joined together by `AND`, `OR` and `NOT` operations. `NOT` operations are evaluated first, followed by `AND` operations and finally `OR` operations. If a specific priority is needed, parenthesis may be used.
+
+Columns of type INT, FLOAT and VARCHAR support the following conditions:
+- Greater than (`>`)
+- Greater or equal to (`>=`)
+- Less than (`<`)
+- Less or equal to (`<=`)
+- Equal to (`=`)
+- Not equal to (`!=` or `<>`)
+
+A value corresponding to the column's data type has to be written in the condition's right hand side.
+
+Columns of type BOOL can be written by themselves and will function as `{column_name} = TRUE`.
+
+Columns of type POINT support the following conditions:
+- WITHIN RECTANGLE `WITHIN RECTANGLE`
+- WITHIN CIRCLE `WITHIN CIRCLE`
+- KNN `KNN`
+
+The value needed in the right hand side depends on the operation.
+
+The `WITHIN RECTANGLE` operation requires a rectangle declaration, which is specified by a bottom-left point and a top-right point, written as `(x_min, y_min, x_max, y_max)`, where each value is a float and x_min and y_min must be less than x_max and y_max respectively. It will return the points that are located inside the rectangle.
+
+The `WITHIN CIRCLE` operation requires a circle declaration, which is specified by a mid-point and a radius, written as `(x, y, radius)`, where each value is a float and radius must be positive. It will return the points that are located inside the circle.
+
+THE `KNN` operation requires a point and a value for k, written as `(x, y, k)`, where x and y are floats and k is a positive integer. It will return the k nearest neighbours to the point x, y.
+
+Full examples can be seen [here]().
 
 ## Full examples
 
