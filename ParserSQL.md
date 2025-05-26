@@ -20,7 +20,7 @@ If a float value is required, it must be explicitly declared as a float, even if
 
 A point value is declared as two floats inside parenthesis separated by a comma. For example: `(2.0, 2.0)`.
 
-Supported index types and data types can be seen [here]().
+Supported index types and data types can be seen [here](ParserSQL#supported-data-types-and-index-types).
 
 Supported conditions can be seen [here]().
 
