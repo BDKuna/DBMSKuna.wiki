@@ -140,7 +140,7 @@ The supported data types are the following:
 - BOOL
 
 The supported index types are the following:
-- BTREEP
+- BTREE
 - HASH
 - AVL
 - ISAM
