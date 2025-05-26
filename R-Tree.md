@@ -23,7 +23,7 @@ Devuelve una lista con la posición del registro cuyo punto coincida exactamente
 
 * Se accede al diccionario interno `_key_to_pos` para obtener la posición asociada. 
 
-```
+```python
 def search(self, key) -> list[int]:
    pos = self._key_to_pos.get(key)
    return [] if pos is None else [pos]
@@ -40,7 +40,7 @@ Elimina la entrada asociada al `key` si existe, tanto del índice R-Tree como de
 
 3. Se remueve del diccionario `_key_to_pos`.
 
-```
+```python
 def delete(self, key) -> bool:
     pos = self._key_to_pos.get(key)
     ...
@@ -60,7 +60,7 @@ Inserta un nuevo punto 2D en el índice espacial, donde `key` es un `Point`, `tu
 
 * Se actualiza `_key_to_pos` para permitir búsquedas exactas posteriores.
 
-```
+```python
 def insert(self, key, pos):
     x, y = self._parse_key(key)
     bbox = (x, y, x, y)
@@ -78,7 +78,7 @@ Realiza una búsqueda espacial. La región puede ser:
  Se usa `self.idx.intersection(region.bounds())` para obtener candidatos.
 ### Caso Circle:
 Se obtiene el MBR que contiene el círculo. Luego se filtran manualmente los puntos que realmente están dentro del círculo.
-```
+```python
 if isinstance(region, MBR):
     return list(self.idx.intersection(region.bounds()))
 elif isinstance(region, Circle):
@@ -98,7 +98,7 @@ Devuelve los `k` registros más cercanos al punto `(x, y)` usando búsqueda espa
 
 * Internamente, la librería realiza una búsqueda eficiente basada en el árbol R* y heurísticas de proximidad geométrica.
 
-```
+```python
 def knnSearch(self, x0: float, y0: float, k: int) -> list[int]:
     return list(self.idx.nearest((x0, y0, x0, y0), num_results=k))
 ```
@@ -115,7 +115,7 @@ Este fenómeno se explica por:
 
 ### 💾 Persistencia y reconstrucción
 El índice R-Tree se almacena automáticamente en disco, lo que permite su reutilización entre ejecuciones del sistema:
-```
+```python
 # Si existen archivos .idx y .dat, se reutiliza el índice
 if os.path.exists(path + '.idx') and os.path.exists(path + '.dat'):
     self.idx = index.Index(path)
