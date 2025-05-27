@@ -9,7 +9,7 @@
 <p>Supports duplicates via chained overflow pages.</p>
 </li>
 <li>
-<p>Maintains on-disk persistence with <code>.isam</code> files managed by <code>ISAMFile</code> and <code>RecordFile</code>.</p>
+<p>Maintains on-disk persistence with files managed by <code>ISAMFile</code> and <code>RecordFile</code>.</p>
 </li>
 <li>
 <p>Allows search, insertion, and deletion operations.</p>
