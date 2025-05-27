@@ -30,11 +30,7 @@ class DBManager:
 As such we ensure that all instances of DBManager are the same.
 
 ## Schemas
-
-## File management
-All data that needs to be stored on secondary memory is stored on the tables directory, where one directory per table will be created. On each table, we save the table's metadata on metadata.dat, the table's records on {table_name}.dat, and each index on {table_name}_{column_name}_{index_type}.dat.
-
-The table's metadata is a TableSchema object saved using the pickle library. A TableSchema object is defined as follows:
+Schemas are classes that define certain attributes some methods might need. For exmaple, a TableSchema object and a Column object are defined as follows:
 
 ```python
 class Column:
@@ -53,6 +49,117 @@ class TableSchema:
       
         # etc.
 ```
+
+As seen, the Column object has all atributes that define a column: a name, a data type, if it's the primary key, its index type, index name and varchar_length, and a TableSchema has a table name and a list of Columns.
+
+The DataTypes and IndexTypes are enums defined as follows:
+
+```python
+class DataType(Enum):
+    INT = auto()
+    FLOAT = auto()
+    VARCHAR = auto()
+    BOOL = auto()
+    POINT = auto()
+
+class IndexType(Enum):
+    AVL = auto()
+    ISAM = auto()
+    HASH = auto()
+    BTREE = auto()
+    RTREE = auto()
+    NONE = auto()
+```
+
+Other schemas exists, such as SelectSchemas and DeleteSchemas, which contain all necessary information for data selection and data deletion. The full code of the schemas can be seen [here](https://github.com/BDKuna/DBMSKuna/blob/main/core/schema.py).
+
+When selecting or deleting data, usually a condition is given, such that the operation is only applied to records that fulfill the conditions. These conditions are also defined in schemas, and work as a tree of conditions, defined as follows:
+
+```python
+class Condition:
+    def __init__(self):
+        pass
+
+class BinaryCondition(Condition):
+    def __init__(self, left : Condition = None, op : BinaryOp = None, right : Condition = None):
+        super().__init__()
+        self.left = left
+        self.op = op
+        self.right = right
+
+class BetweenCondition(Condition):
+    def __init__(self, left : Condition = None, mid : Condition = None, right : Condition = None):
+        super().__init__()
+        self.left = left
+        self.mid = mid
+        self.right = right
+
+class NotCondition(Condition):
+    def __init__(self, condition : Condition = None):
+        super().__init__()
+        self.condition = condition
+
+class BooleanColumn(Condition):
+    def __init__(self, column_name : str = None):
+        super().__init__()
+        self.column_name = column_name
+
+class ConditionColumn(Condition):
+    def __init__(self, column_name : str = None):
+        super().__init__()
+        self.column_name = column_name
+
+class ConditionValue(Condition):
+    def __init__(self, value = None):
+        super().__init__()
+        self.value = value
+
+class ConditionSchema:
+    def __init__(self, condition : Condition = None):
+        self.condition = condition
+```
+
+For example, the BinaryCondition class contains a left conditon, a right condition and an operation. The valid operations are defined in an enum:
+
+```python
+class BinaryOp(Enum):
+    AND = auto()
+    OR = auto()
+    EQ = auto()
+    NEQ = auto()
+    LT = auto()
+    GT = auto()
+    LE = auto()
+    GE = auto()
+    WC = auto()
+    WR = auto()
+    KNN = auto()
+```
+
+And the operations are defined as follows:
+
+| Operation | Description                                                               |
+|-----------|---------------------------------------------------------------------------|
+| AND       | And operation                                                             |
+| OR        | Or operation                                                              |
+| EQ        | Equals operation (`=`)                                                    |
+| NEQ       | Doesn't equal operation (`!=`)                                            |
+| LT        | Less than operation (`<`)                                                 |
+| GT        | Greater than operation (`>`)                                              |
+| LE        | Less than or equal to operation (`<=`)                                    |
+| GE        | Greater than or equal to operation (`<=`)                                 |
+| WC        | Within circle operation (point is inside a given circle)                  |
+| WR        | Within rectangle operation (point is inside a given rectangle)            |
+| KNN       | k-nearest-neighbours operation (point is one of the knn of a given point) |
+
+In the condition tree, the leaf nodes are ConditionColumns and ConditionValues. ConditionColumns specify the column of an operation, and a ConditionValue specifies the value of an operation.
+
+The full code of the condition schemas can be seen [here](https://github.com/BDKuna/DBMSKuna/blob/main/core/conditionschema.py).
+
+## File management
+All data that needs to be stored on secondary memory is stored on the tables directory, where one directory per table will be created. On each table, we save the table's metadata on metadata.dat, the table's records on {table_name}.dat, and each index on {table_name}_{column_name}_{index_type}.dat.
+
+The table's metadata is a TableSchema object saved using the pickle library.
 
 The DBManager has methods for getting and saving this metadata, defined as follows:
 
@@ -103,7 +210,7 @@ def get_index(self, table_schema : TableSchema, column_name : str):
 ## The Record File
 The RecordFile class is in charge managing the physical storing of the data. It works as a heap file with free list nodes, such that it ensures that a record always stays on the same position on the file, and deletions are handled efficiently. Like this, when an index points to a position on the heap file, that pointer will always be valid.
 
-The full code for the Record File can be found [here]().
+The full code for the Record File can be found [here](https://github.com/BDKuna/DBMSKuna/blob/main/core/record_file.py).
 
 The RecordFile implements methods that will help append a new record, read a position, delete a position, and clear the file, defined as follows:
 
@@ -150,7 +257,6 @@ class Record:
 	def __init__(self, schema: TableSchema, values: list):
 		self.schema = schema
 		self.values = values
-		self.id = values[0] # no deberia estar esto
 		self.format = utils.calculate_record_format(schema.columns)
 		self.size = struct.calcsize(self.format)
 		self.logger = logger.CustomLogger(f"RECORD-{schema.table_name}".upper())
@@ -439,6 +545,167 @@ To import a CSV, we need a table name and a path to the CSV. The method is defin
 We open the csv, read each row, transform each value into the corresponding data type according to the TableSchema, and we call the `insert()` method to insert the values.
 
 ## Retrieving data
+To retrieve data, we need a table schema, a bitmap and optionally a limit of values. The method is defined as follows:
 
+```python
+    def retrieve_data(self, table_schema : TableSchema, bitmap : bitarray, limit = None) -> list[Record]:
+        ids = self.bitmap_to_list(bitmap)
+        records = []
+        record_file = RecordFile(table_schema)
+        count = 0
+        for id in ids:
+            if limit != None and count >= limit:
+                break
+            records.append(record_file.read(id))
+            count += 1
+        if bitmap[0]:
+            id = len(bitmap) -1
+            while id < record_file.max_id():
+                if limit != None and count >= limit:
+                    break
+                record = record_file.read(id)
+                records.append(record)
+                id += 1
+                count += 1
+        return records
+```
+
+The n + 1 bit on the bitmap represents that the nth Record is to be retrieved. The first bit on the bitmap represents that we want to also retrieve all of the data that isn't on the bitmap, as the bitmap's length may not be the full length of the RecordFile.
+
+Before reading from the record file, we need to transform the bitmap into a list of ids, which is done as follows:
+
+```python
+def bitmap_to_list(self, bitmap : bitarray) -> list[int]:
+        return [i for i, bit in enumerate(bitmap[1:]) if bit]
+```
+
+Now that we have a list of ids, we can simply iterate over them and read the RecordFile until we reach the limit of records to return if defined. If the first bit on the bitmap is 1, we also read the rest of the RecordFile until we reach the limit of records to return if defined. Now we simply return the list of read records.
 
 ## Evaluating conditions
+To evaluate a condition, we need a TableSchema and a Condition. Each index provides their own `search()`, `rangeSearch()` and other searching methods, and as such we only need to focus on doing AND, OR and NOT operations, and correctly calling the methods. The way we work with conditions is the following: each index's searching method returns a list of ids that fulfill the condition, which we then convert into a bitmap as follows:
+
+```python
+    def list_to_bitmap(self, list : list[int]) -> bitarray:
+        if len(list) == 0:
+            bitmap = bitarray(1)
+        else:
+            max_id = max(list)
+            bitmap = bitarray(max_id + 1 + 1)
+        bitmap.setall(0)
+
+        for id in list:
+            bitmap[id + 1] = 1
+
+        return bitmap
+```
+
+In the bitmap, the n + 1 bit represents that the nth Record fulfills the condition, and the first bit represents that all the bits that aren't in the bitmap fulfill the condition, as the length of the bitmap may not be the length of the RecordFile.
+
+Now, we need to defined bitwise AND, OR, NOT and difference operations:
+
+```python
+    def bitmap_or(self, a : bitarray, b : bitarray) -> bitarray:
+        len_diff = len(a) - len(b)
+        if len_diff > 0:
+            b.extend([b[0]] * len_diff)
+        else:
+            a.extend([a[0]] * (-len_diff))
+
+        return a | b
+
+    def bitmap_and(self, a : bitarray, b : bitarray) -> bitarray:
+        len_diff = len(a) - len(b)
+        if len_diff > 0:
+            b.extend([b[0]] * len_diff)
+        else:
+            a.extend([a[0]] * (-len_diff))
+
+        return a & b
+
+    def bitmap_not(self, a : bitarray) -> bitarray:
+        return ~a
+    
+    def bitmap_difference(self, a : bitarray, b : bitarray) -> bitarray:
+        return self.bitmap_and(a, self.bitmap_not(b))
+```
+
+These methods make sure to correctly handle the first bit of the bitmap too.
+
+Now that we have these methods, to evaluate the condition, we need to follow the condition tree, evaluate each condition with the indexes, and join them using the bitwise operations. As such, we define the method as follows:
+
+```python
+    def select_condition(self, table_schema : TableSchema, condition : Condition) -> bitarray:
+        condition_type = type(condition)
+        if condition_type == BinaryCondition:
+            op = condition.op
+            if op in [BinaryOp.AND, BinaryOp.OR]:
+                match op:
+                    case BinaryOp.AND:
+                        return self.bitmap_and(self.select_condition(table_schema, condition.left), self.select_condition(table_schema, condition.right))
+                    case BinaryOp.OR:
+                        return self.bitmap_or(self.select_condition(table_schema, condition.left), self.select_condition(table_schema, condition.right))
+            else:
+                column = None
+                for i in table_schema.columns:
+                    if i.name == condition.left.column_name:
+                        column = i
+                        break
+                # check that the column exists
+                if column.data_type == DataType.POINT:
+                    match op:
+                        case BinaryOp.WR:
+                            # check that the value is correct
+                            index = self.get_index(table_schema, condition.left.column_name)
+                            mbr = MBR(condition.right.value[0], condition.right.value[1], condition.right.value[2], condition.right.value[3])
+                            return self.list_to_bitmap(index.rangeSearch(mbr))
+                        case BinaryOp.WC:
+                            # check that the value is correct
+                            index = self.get_index(table_schema, condition.left.column_name)
+                            circle = Circle(condition.right.value[0], condition.right.value[1], condition.right.value[2])
+                            return self.list_to_bitmap(index.rangeSearch(circle))
+                        case BinaryOp.KNN:
+                            # check that the value is correct
+                            index = self.get_index(table_schema, condition.left.column_name)
+                            return self.list_to_bitmap(index.knnSearch(condition.right.value[0], condition.right.value[1], condition.right.value[2]))
+                        # etc.
+                        case _:
+                            self.error("operation not supported for POINT type")
+                # check that the value is correct
+                match op:
+                    case BinaryOp.EQ:
+                        index = self.get_index(table_schema, condition.left.column_name)
+                        return self.list_to_bitmap(index.search(condition.right.value))
+                    # etc.
+                    case BinaryOp.LT:
+                        index = self.get_index(table_schema, condition.left.column_name)
+                        return self.bitmap_difference(self.list_to_bitmap(index.rangeSearch(None, condition.right.value)), self.list_to_bitmap(index.search(condition.right.value)))
+                    # etc.
+                    case BinaryOp.LE:
+                        index = self.get_index(table_schema, condition.left.column_name)
+                        return self.list_to_bitmap(index.rangeSearch(None, condition.right.value))
+                    # etc.
+        elif condition_type == BetweenCondition:
+            column = None
+            for i in table_schema.columns:
+                if i.name == condition.left.column_name:
+                    column = i
+                    break
+            # check that the column exists and the value is correct
+            index = self.get_index(table_schema, condition.left.column_name)
+            return self.list_to_bitmap(index.rangeSearch(condition.mid.value, condition.right.value))
+        elif condition_type == NotCondition:
+            return self.bitmap_not(self.select_condition(table_schema, condition.condition))
+        elif condition_type == BooleanColumn:
+            column = None
+            for i in table_schema.columns:
+                if i.name == condition.column_name:
+                    column = i
+                    break
+            # check that the column exists and the value is correct
+            index = self.get_index(table_schema, condition.column_name)
+            return self.list_to_bitmap(index.search(True))
+        else:
+            self.error("invalid condition")
+```
+
+Like this, we end up with a bitmap that represents which values fulfill all the conditions.
