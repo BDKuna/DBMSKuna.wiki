@@ -16,4 +16,5 @@ Multi-level balanced tree, efficient for range queries.
 Used for spatial and multidimensional data like coordinates or embeddings.
 
 ## ⚗︎ [BRIN](BRIN)
+Block Range Indexes summarize value ranges over blocks of physical records.
 
