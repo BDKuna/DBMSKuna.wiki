@@ -1,27 +1,29 @@
 ## ⚙️ General description:
-El índice R-Tree se utiliza para gestionar datos espaciales bidimensionales (2D) dentro del sistema de base de datos. Su implementación en este proyecto está basada en la librería `rtree`, , con integración personalizada a:
+The R-Tree index is used to manage 2D spatial data. This implementation is based on the `rtree` library, with custom integration into:
 
-- Archivos físicos usando `RecordFile`
-- Parser SQL y DBManager
-- Clases auxiliares como `Point`, `MBR`, `Circle`
+- Physical storage using `RecordFile`
+- SQL parser and DBManager
+- Auxiliary classes like `Point`, `MBR` and `Circle`
 
-Cada entrada en el índice se representa como una bounding box (MBR), incluso para puntos individuales, lo que permite búsquedas espaciales eficientes, como:
-- Búsquedas puntuales (`search`)
+Each entry in the index is represented as a bounding box (MBR), even for individual points, which allows efficient spatial searches such as:
 
-- Rangos definidos por rectángulos (`rangeSearch(MBR)`)
+- Exact point queries (`search`)
 
-- Búsqueda circular (`rangeSearch(Circle)`)
+- Rectangle-based range queries (`rangeSearch(MBR)`)
 
-- Búsqueda de vecinos más cercanos (`knnSearch`)
+- Circular region queries (`rangeSearch(Circle)`)
 
-Además se maneja persistencia para esta implementación. 
+- Nearest neighbor queries (`knnSearch`)
+
+Persistence is also handled in this implementation. 
 
 ## 🔍 search(key):
-Devuelve una lista con la posición del registro cuyo punto coincida exactamente con `key`.
-### Funcionamiento:
-* Se convierte la clave a una tupla `(x, y)` usando `_parse_key.`
+Returns a list with the record position whose point exactly matches the `key`.
 
-* Se accede al diccionario interno `_key_to_pos` para obtener la posición asociada. 
+### How it works:
+* The key is converted to a tuple `(x, y)` using`_parse_key.`
+
+* The internal dictionary `_key_to_pos` is used to retrieve the associated position.
 
 ```python
 def search(self, key) -> list[int]:
@@ -31,14 +33,14 @@ def search(self, key) -> list[int]:
 
 
 ## ❌ remove(key):
-Elimina la entrada asociada al `key` si existe, tanto del índice R-Tree como del mapeo interno.
+Deletes the entry associated with `key` , both from the R-Tree and the internal mapping.
 
-### Pasos:
-1. Se busca la posición del registro asociado.
+### Steps:
+1. The associated record position is retrieved.
 
-2. Se elimina del R-Tree usando `self.idx.delete`.
+2. It is removed from the R-Tree using `self.idx.delete`.
 
-3. Se remueve del diccionario `_key_to_pos`.
+3. It is also removed from the `_key_to_pos` dictionary.
 
 ```python
 def delete(self, key) -> bool:
@@ -48,17 +50,18 @@ def delete(self, key) -> bool:
     del self._key_to_pos[key]
 ```
 
-⚠️ No elimina físicamente el registro en el archivo de datos, solo desvincula su entrada del índice.
+⚠️ This does not physically delete the record from the data file, it only removes its entry from the index.
 
 ## ➕ add(key, pos):
-Inserta un nuevo punto 2D en el índice espacial, donde `key` es un `Point`, `tuple` o `str `y `pos `es la posición física del registro.
-### Funcionamiento:
+Inserts a new 2D point into the spatial index, where `key` can be a `Point`, `tuple` o `str `y `pos ` is the physical record position.
 
-* El punto se convierte en su bounding box `(x, y, x, y)`.
+### How it works::
 
-* Se indexa en el R-Tree bajo la posición.
+* The point is converted to a bounding box `(x, y, x, y)`.
 
-* Se actualiza `_key_to_pos` para permitir búsquedas exactas posteriores.
+* It is indexed in the R-Tree under that position.
+
+* `_key_to_pos` is updated for later exact-match search.
 
 ```python
 def insert(self, key, pos):
@@ -69,15 +72,15 @@ def insert(self, key, pos):
 ```
 
 ## 🔎 rangeSearch (region):
-Realiza una búsqueda espacial. La región puede ser:
-* Un MBR rectangular
+Performs a spatial search. The region can be:
+* An MBR (rectangle)
 
-* Un Circle definido por radio y centro 
+* A Circle defined by center and radius 
 
 ### Caso MBR:
- Se usa `self.idx.intersection(region.bounds())` para obtener candidatos.
-### Caso Circle:
-Se obtiene el MBR que contiene el círculo. Luego se filtran manualmente los puntos que realmente están dentro del círculo.
+ Uses  `self.idx.intersection(region.bounds())` to retrieve candidates.
+### Circle Case:
+An MBR that contains the circle is computed first. Then, points are manually filtered to keep only those truly inside the circle.
 ```python
 if isinstance(region, MBR):
     return list(self.idx.intersection(region.bounds()))
@@ -89,32 +92,33 @@ elif isinstance(region, Circle):
 ```
 ## 📍 knnSearch(x, y, k):
 
-Devuelve los `k` registros más cercanos al punto `(x, y)` usando búsqueda espacial por proximidad.
+Returns the `k` closest records to point `(x, y)` using spatial proximity search.
 
-### Funcionamiento:
-* Se define el punto objetivo como un bounding box degenerado `(x, y, x, y)`.
+### How it works:
 
-* La función `nearest()` de la librería `rtree` busca los `k` elementos más cercanos a ese punto.
+* The target point is converted to a degenerate bounding box `(x, y, x, y)`.
 
-* Internamente, la librería realiza una búsqueda eficiente basada en el árbol R* y heurísticas de proximidad geométrica.
+* The  `nearest()` function from `rtree` is used to find the closest `k` elements.
+
+* Internally, the library performs an efficient search using R*-Tree heuristics.
 
 ```python
 def knnSearch(self, x0: float, y0: float, k: int) -> list[int]:
     return list(self.idx.nearest((x0, y0, x0, y0), num_results=k))
 ```
-🎯 Esta función mejora la capacidad del sistema para trabajar con consultas tipo "¿cuáles son los más cercanos a este punto?" de forma rápida y precisa.
+🎯 This function enables fast and accurate queries like “What are the nearest points to this one?”
 
-## ⚠️ Limitaciones y observaciones de rendimiento
- ### 📈 Variabilidad en tiempo de inserción:
-Durante las pruebas de rendimiento con 1000 inserciones, se observó un comportamiento inestable en los tiempos de inserción
-Este fenómeno se explica por:
-* Estrategias internas del R-Tree*: La estructura reorganiza nodos al detectar solapamientos o sobrecargas, realizando splits o reinserciones que aumentan el tiempo de inserción en ciertos puntos.
-* Persistencia en disco: A diferencia de estructuras en memoria, el R-Tree en esta implementación genera archivos `.idx y .dat` en disco. Cada inserción implica una escritura física, lo que agrega latencia variable dependiendo del sistema operativo y del estado del buffer de disco.
-* Llamadas a `insert()` en libspatialindex: Aunque usamos `self.idx.insert(...)`, esta llamada realiza varias operaciones internas (inserción lógica, escritura en el índice, actualización del árbol), cada una con su propio costo.
-🧠 Las inserciones son rápidas en promedio, pero ciertos registros causan reorganización y afectan el tiempo puntual.
+## ⚠️ Limitations and Performance Notes
+ ### 📈 Insertion time variability:
+During performance tests with 1000 insertions, some instability was observed in insertion times.
+This behavior is due to:
+* Internal R-Tree strategies: The structure may reorganize nodes due to overlaps or overflows, triggering splits or reinsertions that increase insertion time for specific keys.
+* Disk persistence: Unlike in-memory structures, this R-Tree generates `.idx and .dat` files on disk. Each insertion involves physical disk writes, leading to variable latency depending on the OS and disk buffer state.
+* `insert()`calls to libspatialindex: The method `self.idx.insert(...)`, triggers several internal operations (logical insert, index file update, tree adjustment), each with its own cost.
+🧠 Insertions are fast on average, but some keys trigger reorganization and result in spikes.
 
-### 💾 Persistencia y reconstrucción
-El índice R-Tree se almacena automáticamente en disco, lo que permite su reutilización entre ejecuciones del sistema:
+### 💾  Persistence and reconstruction
+The R-Tree index is automatically stored on disk, which allows it to be reused across system sessions:
 ```python
 # Si existen archivos .idx y .dat, se reutiliza el índice
 if os.path.exists(path + '.idx') and os.path.exists(path + '.dat'):
@@ -122,25 +126,28 @@ if os.path.exists(path + '.idx') and os.path.exists(path + '.dat'):
 else:
     self.idx = index.Index(path, properties=props)
 ```
-Esto implica que:
-* El índice no necesita reconstruirse desde cero al reiniciar el sistema.
-* Sin embargo, si el archivo se corrompe o se borra, se pierde el mapeo a las posiciones (`_key_to_pos`).
-* Para manejar esto, se usa `_rebuild_mapping()` que reescanea el R-Tree leyendo cada posición indexada y reconstruyendo el mapeo clave → posición en memoria.
+This means:
+* The index doesn't need to be rebuilt from scratch on every restart.
+* However, if the file is corrupted or deleted, the mapping to positions (`_key_to_pos`) is lost.
+* To handle this,  `_rebuild_mapping()` is used, which re-scans the R-Tree and reconstructs the key → position mapping.
 
-### Consideraciones finales
-* No es apto para claves con alta frecuencia de actualización o eliminación. Libspatialindex no realiza vacuum automático, y los nodos no se compactan fácilmente.
-* No es adecuado para datos altamente dinámicos con muchas inserciones/borrados aleatorios a gran escala sin mantenimiento.
-* La carga inicial (bulk insert) es mucho más eficiente que la inserción una a una.
+### Final Considerations
+* Not suitable for high-frequency updates or deletions. `Libspatialindex` does not perform automatic vacuuming, and nodes are not compacted easily.
+* Not ideal for highly dynamic data with many random insertions/deletions unless periodic maintenance is applied.
+* Initial bulk insertion is significantly more efficient than inserting records one by one.
 
 
-***
 
-Operación | Tiempo esperado | ¿Soporta duplicados? | Observación
+## Summary Table
+
+Operation | Expected Time | Supports Duplicates? | Notes
 -- | -- | -- | --
-🔍 search(key) | O(1) (por diccionario interno) | ❌ No | Accede directamente al registro si fue insertado antes. No explora el árbol.
-❌ remove(key) | O(log n) | ❌ No | Elimina del R-Tree y del mapeo interno _key_to_pos, no del archivo físico.
-➕ add(key, pos) | O(log n) promedio, picos por reorganización | ❌ No | Insertar puede provocar splits o reinserciones internas. Se persiste en .idx/.dat.
-🔎 rangeSearch(region) | O(log n + m) | ✅ Sí | Soporta búsqueda por MBR o Circle. Para Circle se aplica filtrado post-procesamiento.
-📍 knnSearch(x, y, k) | O(log n) | ✅ Sí | Búsqueda de k vecinos más cercanos al punto (x, y). Muy eficiente para consultas por proximidad.
+🔍 search(key) | O(1) via dictionary | ❌ No | Direct access if the key was previously inserted
+❌ remove(key) | O(log n) | ❌ No | Removes from R-Tree and _key_to_pos, not from the data file
+➕ add(key, pos) | O(log n) avg, with peaks | ❌ No | May trigger internal reorganization (splits or reinsertions)
+🔎 rangeSearch() | O(log n + m) | ✅ Yes | m = number of matches; supports MBR and Circle
+📍 knnSearch() | O(log n) | ✅ Yes | Returns k nearest neighbors using efficient spatial logic
+
+
 
 
