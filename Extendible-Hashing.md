@@ -120,6 +120,16 @@ This introduces I/O overhead that is not present in purely in-memory structures.
 * This strategy may lead to linear search in long bucket chains if many collisions occur.
 * Although this doesn’t always affect average times, the second graph shows random read spikes likely due to deep chained accesses.
 
+### 🧱 Initialization Overhead
+A noticeable insertion spike occurs at the beginning of the test due to the one-time cost of initializing the index structure. This includes:
+
+* Creating the root TreeNode and its first two children (for bit prefixes `'0'` and `'1'`)
+* Allocating and writing the first two physical bucket files on disk (`.db`)
+* Serializing the prefix tree to disk (`.tree`)
+* Instantiating and writing the header for the `FileManager` storage file
+All of this happens during the first insertion, making it significantly more expensive than the rest.
+
+🧠 Although this spike is not representative of long-term performance, it is expected in persistent systems where structure initialization is done lazily (on-demand at first insert). In a production-grade setup, this can be separated into a setup phase (`init()` or `warm_up()`).
 
 ## 📋 Operation Summary – Extendible Hash Tree (EHTree)
 
