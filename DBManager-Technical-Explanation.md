@@ -113,17 +113,9 @@ To create a table, we use a TableSchema object. The method to create a table is 
             if not table_schema.columns:
                 self.error("the table must have at least 1 column")
 
-            counter = Counter(column.name for column in table_schema.columns)
+            # check that there are no repeated columns
 
-            repeats = [name for name, count in counter.items() if count > 1]
-            if len(repeats) > 0:
-                self.error(f"the table can't have multiple columns with the same name (repeated names: {','.join(repeats)})")
-
-            counter = Counter(column.is_primary for column in table_schema.columns)
-            if counter[True] == 0:
-                self.error(f"the table must have a primary key")
-            if counter[True] > 1:
-                self.error(f"the table can only have one primary key")
+            # check that exactly one primary key exists
             
             for column in table_schema.columns:
                 # check errors and set default index types
