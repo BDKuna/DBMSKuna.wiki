@@ -581,6 +581,8 @@ def bitmap_to_list(self, bitmap : bitarray) -> list[int]:
 
 Now that we have a list of ids, we can simply iterate over them and read the RecordFile until we reach the limit of records to return if defined. If the first bit on the bitmap is 1, we also read the rest of the RecordFile until we reach the limit of records to return if defined. Now we simply return the list of read records.
 
+We also define a method called `retrieve_data_and_delete()` which does the exact same as `retrieve_data()`, but it also deletes the Record from the RecordFile when read.
+
 ## Evaluating conditions
 To evaluate a condition, we need a TableSchema and a Condition. Each index provides their own `search()`, `rangeSearch()` and other searching methods, and as such we only need to focus on doing AND, OR and NOT operations, and correctly calling the methods. The way we work with conditions is the following: each index's searching method returns a list of ids that fulfill the condition, which we then convert into a bitmap as follows:
 
