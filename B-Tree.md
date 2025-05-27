@@ -52,3 +52,19 @@ The search starts at `begin_key` and continues through linked leaf nodes using `
 - **Duplicate key insertions are not supported**, and can break the structure.
 - **Excellent performance** for range queries compared to other index types, thanks to leaf-level linked nodes.
 - Efficient read/write access with **minimal I/O operations** on secondary storage.
+
+## 📊 B+ Tree – Secondary Memory Complexity
+
+
+Operation | Disk Complexity | Description
+-- | -- | --
+🔍 search(key) | O(logₙ N) reads | Traverses from root to leaf. Each internal/leaf node requires a disk read.
+🔎 rangeSearch(a,b) | O(logₙ N + k) reads | Searches for the first leaf (logₙ N), then scans k keys sequentially.
+➕ insert(key, pos) | O(logₙ N) reads + O(logₙ N) writes | Reads down to the target leaf and rewrites modified nodes after splits, potentially up to the root.
+❌ delete(key) | ❌ Not implemented | The method is declared but has no logic, so no disk access occurs.
+📋 getAll() | O(N/B) reads | Sequential scan of all leaf nodes via nextNode pointers.
+
+🧠 Notes:
+* N: number of keys in the index
+
+* B: number of keys per node (BLOCK_FACTOR)
