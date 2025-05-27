@@ -109,3 +109,14 @@ def rangeSearch(i, j, pos=root, result=None):
 * No direct key update operation (must delete and insert).
 * Duplicate key removal only deletes first found instance.
 * Insertion may be costlier, but search performance is consistently logarithmic with rare spikes due to rebalancing.
+
+
+## 📊 AVL Tree – Secondary Memory Complexity
+
+Operation | Disk Complexity | Description
+-- | -- | --
+🔍 search(key) | O(log N) reads | Binary search down the tree from root to leaf. Reads one node per level.
+🔎 rangeSearch(a,b) | O(log N + k) reads | Searches for the range and traverses in-order subtree with k results.
+➕ insert(key, pos) | O(log N) reads + O(log N) writes | Reads and rewrites nodes during insertion and rebalancing (rotations).
+❌ delete(key) | O(log N) reads + O(log N) writes | Requires path traversal and rebalancing after deletion, touching up to log N nodes.
+📋 getAll() | O(N) reads | In-order traversal of the entire tree; reads all nodes.
