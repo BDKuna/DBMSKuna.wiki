@@ -9,6 +9,22 @@ We implemented a custom parser for SQL-like queries that supports:
 
 This page shows the usage of the SQL parser. A technical explanation of the inner workings of the parser can be seen [here](ParserSQL-Technical-Explanation).
 
+## Executing instructions
+To execute an instruction, the method `execute_sql()` can be imported from parser/parser.py as follows:
+
+```python
+from parser import parser
+```
+And then executed using:
+
+```python
+parser.execute_sql(sql)
+```
+
+The method requires a string that contains the SQL instruction.
+
+Our custom frontend application can also be used. The usage of this application is shown [here]().
+
 ## General information
 Each instruction is separated by a semicolon (`;`). If a instruction throws an error when executed, all the following intructions won't be executed.
 
