@@ -15,10 +15,13 @@ In this project, we explore how to efficiently organize and index large volumes 
 
 1. [What is DBMSKuna?](What-is-DBMSKuna)
 2. [Implemented Indexing Techniques](Indexing-Techniques)
-3. [Using the Custom SQL Parser](ParserSQL)
-4. [Experimental Results](Results)
-5. [Frontend](Frontend)
-5. [Example Use Cases](Use-Cases)
+3. [Using the DBManager](DBManager)
+4. [DBManager Technical Explanation](DBManager-Technical-Explanation)
+5. [Using the Custom SQL Parser](ParserSQL)
+6. [SQL Parser Technical Explanation](ParserSQL-Technical-Explanation)
+7. [Experimental Results](Results)
+8. [Frontend](Frontend)
+9. [Example Use Cases](Use-Cases)
 
 
 
