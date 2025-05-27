@@ -1,36 +1,36 @@
 <html><head></head><body>
 <hr>
-<h1>Índice ISAM</h1>
-<h2>⚙️ Descripción general:</h2>
-<p>El índice ISAM (Indexed Sequential Access Method) es una estructura de datos para acelerar búsquedas puntuales y rangos sobre una columna indexada, manteniendo los registros ordenados y organizados en páginas hoja (leaf pages) y un índice de nivel 1 (nivel intermedio).</p>
-<p>Esta implementación:</p>
+<h1>ISAM Index</h1>
+<h2>⚙️ General Description:</h2>
+<p>The ISAM (Indexed Sequential Access Method) index is a data structure designed to speed up point and range queries over an indexed column, keeping records ordered and organized in leaf pages and a level-1 (intermediate) index.</p>
+<p>This implementation:</p>
 <ul>
 <li>
-<p>Soporta duplicados mediante páginas overflow encadenadas.</p>
+<p>Supports duplicates via chained overflow pages.</p>
 </li>
 <li>
-<p>Mantiene persistencia en disco con archivos <code>.isam</code> gestionados con <code>ISAMFile</code> y <code>RecordFile</code>.</p>
+<p>Maintains on-disk persistence with <code>.isam</code> files managed by <code>ISAMFile</code> and <code>RecordFile</code>.</p>
 </li>
 <li>
-<p>Permite operaciones de búsqueda, inserción y eliminación.</p>
+<p>Allows search, insertion, and deletion operations.</p>
 </li>
 <li>
-<p>Calcula dinámicamente el tamaño óptimo de páginas hoja (<code>leaf_factor</code>) y del índice nivel 1 (<code>index_factor</code>) para optimizar espacio y rendimiento.</p>
+<p>Dynamically calculates the optimal size of leaf pages (<code>leaf_factor</code>) and level-1 index pages (<code>index_factor</code>) to optimize space and performance.</p>
 </li>
 </ul>
 <hr>
 <h2>🔍 <code>search(key)</code></h2>
-<p>Busca registros con clave exacta <code>key</code>.</p>
-<h3>Funcionamiento:</h3>
+<p>Finds records with the exact <code>key</code>.</p>
+<h3>How it works:</h3>
 <ul>
 <li>
-<p>Navega desde la raíz → nivel 1 → página hoja base.</p>
+<p>Navigates from root → level 1 → base leaf page.</p>
 </li>
 <li>
-<p>Recorre la cadena de páginas hoja encadenadas, buscando registros con <code>key</code>.</p>
+<p>Traverses the linked chain of leaf pages searching for records matching <code>key</code>.</p>
 </li>
 <li>
-<p>Devuelve lista de posiciones físicas (<code>datapos</code>) coincidentes.</p>
+<p>Returns a list of matching physical data positions (<code>datapos</code>).</p>
 </li>
 </ul>
 <pre><code class="language-python">def search(self, key) -&gt; list[int]:
@@ -38,133 +38,134 @@
 </code></pre>
 <hr>
 <h2>🔎 <code>rangeSearch(ini, end)</code></h2>
-<p>Busca registros con claves en el rango <code>[ini, end]</code>.</p>
-<h3>Funcionamiento:</h3>
+<p>Finds records with keys in the range <code>[ini, end]</code>.</p>
+<h3>How it works:</h3>
 <ul>
 <li>
-<p>Desde la raíz desciende hasta la hoja con clave <code>ini</code>.</p>
+<p>Descends from root to the leaf page containing <code>ini</code>.</p>
 </li>
 <li>
-<p>Recorre hojas encadenadas hasta sobrepasar <code>end</code>.</p>
+<p>Traverses linked leaf pages until surpassing <code>end</code>.</p>
 </li>
 <li>
-<p>Ignora registros nulos y vacíos.</p>
+<p>Ignores null or empty records.</p>
 </li>
 </ul>
 <pre><code class="language-python">def rangeSearch(self, ini, end) -&gt; list[int]:
-    # recorre hojas desde ini hasta end
+    # traverses leaves from ini up to end
 </code></pre>
 <hr>
 <h2>➕ <code>insert(pos, key)</code></h2>
-<p>Inserta un nuevo registro ya almacenado en <code>RecordFile</code> en posición <code>pos</code> con clave <code>key</code>.</p>
-<h3>Proceso:</h3>
+<p>Inserts a new record already stored in <code>RecordFile</code> at position <code>pos</code> with key <code>key</code>.</p>
+<h3>Process:</h3>
 <ol>
 <li>
-<p>Localiza la hoja destino navegando desde la raíz.</p>
+<p>Locates the target leaf by navigating from the root.</p>
 </li>
 <li>
-<p>Si hay espacio, inserta ordenadamente.</p>
+<p>If space is available, inserts in order.</p>
 </li>
 <li>
-<p>Si la hoja está llena, intenta fusionar con hoja overflow inmediata.</p>
+<p>If the leaf is full, attempts to merge with immediate overflow leaf.</p>
 </li>
 <li>
-<p>Si no puede fusionar, crea una nueva hoja overflow y actualiza enlaces.</p>
+<p>If unable to merge, creates a new overflow leaf and updates links.</p>
 </li>
 </ol>
 <pre><code class="language-python">def insert(self, pos: int, key: any):
-    # maneja inserción con posible overflow y merge
+    # handles insertion with possible overflow and merge
 </code></pre>
 <hr>
 <h2>❌ <code>delete(key)</code></h2>
-<p>Elimina todos los registros con clave <code>key</code> del índice.</p>
-<h3>Proceso:</h3>
+<p>Deletes all records with key <code>key</code> from the index.</p>
+<h3>Process:</h3>
 <ul>
 <li>
-<p>Localiza todas las hojas que contienen <code>key</code>.</p>
+<p>Locates all leaves containing <code>key</code>.</p>
 </li>
 <li>
-<p>Elimina registros y compacta hojas.</p>
+<p>Deletes records and compacts leaves.</p>
 </li>
 <li>
-<p>Desconecta hojas overflow vacías si corresponde.</p>
+<p>Disconnects empty overflow leaves if applicable.</p>
 </li>
 </ul>
 <pre><code class="language-python">def delete(self, key: any):
-    # elimina y reestructura hojas si es necesario
+    # deletes and restructures leaves if necessary
 </code></pre>
 <hr>
-<h2>🏗️ Construcción del índice</h2>
-<h3>Factores de configuración:</h3>
+<h2>🏗️ Index Construction</h2>
+<h3>Configuration factors:</h3>
 <ul>
 <li>
-<p><code>leaf_factor</code>: cantidad de registros por página hoja.</p>
+<p><code>leaf_factor</code>: number of records per leaf page.</p>
 </li>
 <li>
-<p><code>index_factor</code>: cantidad de registros por página de nivel 1.</p>
+<p><code>index_factor</code>: number of records per level-1 index page.</p>
 </li>
 </ul>
-<p>Se calculan dinámicamente en <code>_calculate_factors()</code> para:</p>
+<p>These are dynamically calculated in <code>_calculate_factors()</code> to:</p>
 <ul>
 <li>
-<p>Balancear espacio y eficiencia.</p>
+<p>Balance space and efficiency.</p>
 </li>
 <li>
-<p>Mantener hojas parcialmente llenas (~50% por defecto).</p>
+<p>Keep leaves partially filled (~50% by default).</p>
 </li>
 <li>
-<p>Asegurar que el índice nivel 1 pueda apuntar a todas las hojas.</p>
+<p>Ensure the level-1 index can point to all leaves.</p>
 </li>
 </ul>
-<h3>Construcción:</h3>
+<h3>Construction:</h3>
 <pre><code class="language-python">def build_index(self):
-    self._calculate_factors(fill_factor=0.5)  # calcula leaf e index factor
-    self.file.copy_to_leaf_records(self.rf)  # escribe hojas
-    self.file.build_level1()                  # construye índice nivel 1
-    self.file.build_root()                    # construye raíz
+    self._calculate_factors(fill_factor=0.5)  # calculate leaf and index factor
+    self.file.copy_to_leaf_records(self.rf)  # write leaf pages
+    self.file.build_level1()                  # build level 1 index
+    self.file.build_root()                    # build root page
 </code></pre>
 <hr>
-<h2>📁 Persistencia y formato</h2>
+<h2>📁 Persistence and format</h2>
 <ul>
 <li>
-<p>Archivo <code>.isam</code> con cabecera que guarda <code>leaf_factor</code> e <code>index_factor</code>.</p>
+<p><code>.isam</code> file with header storing <code>leaf_factor</code> and <code>index_factor</code>.</p>
 </li>
 <li>
-<p>Estructuras <code>LeafPage</code>, <code>IndexPage</code> y sus registros con serialización binaria.</p>
+<p><code>LeafPage</code>, <code>IndexPage</code> structures and their records use binary serialization.</p>
 </li>
 <li>
-<p>Encadenamiento de páginas hoja mediante <code>next_page</code>.</p>
+<p>Leaf pages are linked by <code>next_page</code>.</p>
 </li>
 <li>
-<p>Páginas overflow diferenciadas por flag <code>not_overflow</code>.</p>
+<p>Overflow pages are distinguished by a <code>not_overflow</code> flag.</p>
 </li>
 </ul>
 <hr>
-<h2>⚠️ Consideraciones y limitaciones</h2>
+<h2>⚠️ Considerations and limitations</h2>
 <ul>
 <li>
-<p>Las inserciones después de la construcción inicial pueden generar páginas overflow y afectar rendimiento.</p>
+<p>Insertions after initial construction may generate overflow pages and affect performance.</p>
 </li>
 <li>
-<p>Eliminaciones limpian hojas overflow vacías y reconectan la cadena.</p>
+<p>Deletions clean empty overflow leaves and reconnect chains.</p>
 </li>
 <li>
-<p>El índice es eficiente para datos principalmente estáticos o con pocas modificaciones.</p>
+<p>The index is efficient for mostly static data or with few modifications.</p>
 </li>
 <li>
-<p>Duplicados se manejan en páginas overflow.</p>
+<p>Duplicates are handled via overflow pages.</p>
 </li>
 </ul>
 <hr>
-<h2>📊 Complejidad esperada</h2>
+<h2>📊 Expected complexity</h2>
 
-Operación | Complejidad | Observaciones
--- | -- | --
-🔍 search(key) | O(log n) | Navega niveles y hojas encadenadas.
-🔎 rangeSearch | O(log n + m) | m registros en rango.
-➕ insert | O(log n) promedio | Puede causar overflow o merge.
-❌ delete | O(log n + k) | k hojas con la clave a eliminar.
-
-
+<table>
+<thead><tr><th>Operation</th><th>Complexity</th><th>Remarks</th></tr></thead>
+<tbody>
+<tr><td>🔍 search(key)</td><td>O(log n)</td><td>Navigates levels and linked leaves.</td></tr>
+<tr><td>🔎 rangeSearch</td><td>O(log n + m)</td><td>m is the number of records in range.</td></tr>
+<tr><td>➕ insert</td><td>O(log n) average</td><td>May cause overflow or merge.</td></tr>
+<tr><td>❌ delete</td><td>O(log n + k)</td><td>k leaves containing the key to delete.</td></tr>
+</tbody>
+</table>
 <hr>
-</html>
+</body></html>
