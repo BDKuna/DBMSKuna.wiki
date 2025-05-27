@@ -2,8 +2,6 @@
 
 The **BPlusTree** index is an **unclustered B+ Tree** stored persistently in a binary file. It indexes data by a specific column to support efficient `search`, `insert`, and `rangeSearch` operations with **disk-based persistence**.
 
----
-
 ## 🌳 Node Structure
 
 Each node in the B+ Tree can be either **internal** or a **leaf**:
@@ -19,19 +17,13 @@ Each node in the B+ Tree can be either **internal** or a **leaf**:
   - `size`: the current number of keys
   - `nextNode`: a pointer to the next leaf node (used for range queries)
 
----
-
 ## 🔄 Auto-balancing
 
 The tree automatically rebalances itself after insertions to maintain logarithmic time complexity. This keeps operations efficient even as the tree grows.
 
----
-
 ## 🔍 `search(key)`
 
 Returns a list of pointers (positions) for all records that match the given `key`.
-
----
 
 ## ❌ `remove(key)` – *Not implemented*
 
@@ -43,21 +35,15 @@ Deletion is **not supported** due to the complexity involved. In theory, deletio
 
 Handling all edge cases, especially when internal nodes disappear, proved too complex to implement reliably, so deletion was omitted.
 
----
-
 ## ➕ `insert(pointer, key)`
 
 Inserts a new `(key, pointer)` pair into the B+ Tree.  
 ⚠️ **Note**: The implementation does **not support duplicate keys**. Too many attempts to insert duplicate keys can corrupt the tree structure.
 
----
-
 ## 🔎 `rangeSearch(begin_key, end_key)`
 
 Returns all pointers for keys within the **inclusive range** `[begin_key, end_key]`.  
 The search starts at `begin_key` and continues through linked leaf nodes using `nextNode` until `end_key` is reached or exceeded.
-
----
 
 ## ⚠️ Limitations & Notes
 
