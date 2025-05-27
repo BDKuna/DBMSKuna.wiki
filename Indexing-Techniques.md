@@ -17,4 +17,3 @@ Used for spatial and multidimensional data like coordinates or embeddings.
 
 ## ⚗︎ [BRIN](BRIN)
 
-▄︻デ══━一💥
