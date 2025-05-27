@@ -11,14 +11,9 @@ In this project, we explore how to efficiently organize and index large volumes 
 
 1. [What is DBMSKuna?](What-is-DBMSKuna)
 2. [Implemented Indexing Techniques](Indexing-Techniques)
-3. [Architecture and Modules](Architecture)
-4. [Using the Custom SQL Parser](ParserSQL)
-5. [Backend API and FrontEnd](Backend-and-Frontend)
-6. [Experimental Results](Results)
-7. [Example Use Cases](Use-Cases)
-8. [FAQ and Troubleshooting](FAQ)
+3. [Using the Custom SQL Parser](ParserSQL)
+4. [Experimental Results](Results)
+5. [Example Use Cases](Use-Cases)
+6. [FAQ and Troubleshooting](FAQ)
 
-## 🌐 Web Demo
-
-You can view our interface and usage examples in our [Video Demonstration](https://your-video-link.com) (max 15 min).
 
