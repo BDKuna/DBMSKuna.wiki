@@ -6,9 +6,6 @@ DBMSKuna is designed as an educational and experimental database system, capable
 
 ## 1. 📂 Teaching and Learning Internal Index Structures
 
-**Target audience:** University students in database systems courses.
-
-**Use case:**  
 DBMSKuna provides a clear, modular implementation of low-level indexing mechanisms such as B+ Trees, AVL Trees, Extendible Hashing, and R-Trees.  
 Its source code and architecture make it ideal for hands-on learning in topics such as:
 
@@ -21,18 +18,12 @@ Its source code and architecture make it ideal for hands-on learning in topics s
 
 ## 2. 🧪 Research and Prototyping of Custom Indexing Techniques
 
-**Target audience:** Researchers and advanced students exploring new access methods.
-
-**Use case:**  
 The modular design allows adding new index types with minimal integration overhead. Researchers can prototype experimental indexing strategies or evaluate hybrid techniques over structured data in a controllable environment.
 
 ---
 
 ## 3. 🧾 Disk-Based Query Processing for Mid-Scale Datasets
 
-**Target audience:** Developers or data engineers working with datasets that exceed RAM capacity.
-
-**Use case:**  
 When working with datasets that fit on disk but are too large for memory, DBMSKuna allows:
 
 - Performing range queries without loading entire files
@@ -45,9 +36,6 @@ This makes it suitable for tools and scripts that need **query efficiency over s
 
 ## 4. 🌐 Multimodal Querying (Planned Extension)
 
-**Target audience:** Developers and students building systems that integrate different data types (e.g., spatial + text).
-
-**Use case:**  
 In future iterations, DBMSKuna will support multimodal indexing over:
 
 - Spatial data (R-Trees)
