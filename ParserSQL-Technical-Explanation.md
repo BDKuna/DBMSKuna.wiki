@@ -5,7 +5,7 @@ This is a technical explanation of how the parser works. An explanation of the p
 The parsing process has three major steps, [scanning](ParserSQL-Technical-Explanation#scanner), [parsing](ParserSQL-Technical-Explanation#parser) and [interpreting](ParserSQL-Technical-Explanation#interpreter).
 
 ## Scanner
-**Most of the code extracts shown in this section are simplified for brevity**. The complete code for the scanner can be found [here]().
+**Most of the code extracts shown in this section are simplified for brevity**. The complete code for the scanner can be found [here](https://github.com/BDKuna/DBMSKuna/blob/main/parser/scanner.py).
 
 ### Objective
 The purpose of the scanner is to transform the entire input string into recognizable tokens. As such, we define the tokens via the Token class:
