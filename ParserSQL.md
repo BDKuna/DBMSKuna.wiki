@@ -1,4 +1,4 @@
-# SQL Parser
+# SQL Parser Usage
 
 We implemented a custom parser for SQL-like queries that supports:
 
