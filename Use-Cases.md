@@ -51,9 +51,6 @@ This will enable content-based querying in contexts such as:
 
 ## 5. ⚖️ Benchmarking Indexing Structures
 
-**Target audience:** Students and instructors analyzing algorithmic complexity.
-
-**Use case:**  
 The system includes built-in tools to measure performance during:
 - Insertions
 - Searches
