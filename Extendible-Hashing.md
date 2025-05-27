@@ -115,7 +115,7 @@ Each insert, search, or delete operation involves:
 * Updating the tree (`.tree`)  if structural changes occur.
 This introduces I/O overhead that is not present in purely in-memory structures.
 
-### ♻️ Encadenamiento en profundidad máxima
+### ♻️ Maximum depth chaining
 * If a bucket becomes full and the leaf node has reached `max_depth`, overflow chaining is used.
 * This strategy may lead to linear search in long bucket chains if many collisions occur.
 * Although this doesn’t always affect average times, the second graph shows random read spikes likely due to deep chained accesses.
