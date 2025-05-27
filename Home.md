@@ -1,7 +1,11 @@
 # Welcome to the DBMSKuna Wiki!
 
-This is the official Wiki for the DBMSKuna project, developed for the course CS2702 - Database II at UTEC.  
-The main goal of the project is to design and implement a **Multimodal Database System** supporting advanced indexing techniques for structureddata.
+This is the official Wiki for the DBMSKuna project, developed for the course CS2702 - Databases II at UTEC.
+
+DBMSKuna is a modular database system focused on efficient file-based indexing and query processing over structured data.  
+In this first stage, the system supports traditional indexing techniques such as B+ Trees, AVL Trees, Extendible Hashing, and R-Trees.
+
+Later stages will extend the engine to support **multimodal data**, including spatial, textual, and embedded vector information.
 
 ## 📌 Project Overview
 
