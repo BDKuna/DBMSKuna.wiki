@@ -14,6 +14,6 @@ In this project, we explore how to efficiently organize and index large volumes 
 3. [Using the Custom SQL Parser](ParserSQL)
 4. [Experimental Results](Results)
 5. [Example Use Cases](Use-Cases)
-6. [FAQ and Troubleshooting](FAQ)
+
 
 
