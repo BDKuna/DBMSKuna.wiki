@@ -166,12 +166,12 @@ elif state == 4:
 In state 4, we advance the current position until we find a character thats neither alphanumeric nor an underscore (`_`), in which case we go to state 5. In state 5, we differentiate between IDs and keywords. If the lexema matches any of the reserved keywords, then we return the correspoding token (if its a BOOLVAL, INDEXTYPE or DATATYPE we make sure to also return the lexema), otherwise, we return it as and ID.
 
 ## Parser
-**Most of the code extracts shown in this section are simplified for brevity**. The complete code for the parser can be found [here]().
+**Most of the code extracts shown in this section are simplified for brevity**. The complete code for the parser can be found [here](https://github.com/BDKuna/DBMSKuna/blob/main/parser/parser.py).
 
 ### Objective
 The purpose of the parser is to generate an abstract syntax tree (AST) that can then be traversed and executed instruction by instruction. To generate this tree, we use the recursive descent method.
 
-The parsing step uses a context-free grammar (CFG) to accept or reject an input, and can be found [here]().
+The parsing step uses a context-free grammar (CFG) to accept or reject an input, and can be found [here](https://github.com/BDKuna/DBMSKuna/blob/main/parser/grammar.txt).
 
 Our objective now is to follow the grammar and construct the related tree and objects.
 
@@ -561,7 +561,7 @@ After having parsed every single instruction on the input, we return the SQL obj
 
 
 ## Interpreter
-**Most of the code extracts shown in this section are simplified for brevity**. The complete code for the interpreter can be found [here]() (it's the same file as the parser)
+**Most of the code extracts shown in this section are simplified for brevity**. The complete code for the interpreter can be found [here](https://github.com/BDKuna/DBMSKuna/blob/main/parser/parser.py) (it's the same file as the parser)
 
 ### Objective
 The purpose of the interpreter is to traverse the AST and execute each instruction.
