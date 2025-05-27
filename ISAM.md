@@ -156,16 +156,41 @@
 </li>
 </ul>
 <hr>
-<h2>📊 Expected complexity</h2>
+<h2>📊 Expected complexity (in terms of secondary memory accesses)</h2>
 
 <table>
-<thead><tr><th>Operation</th><th>Complexity</th><th>Remarks</th></tr></thead>
+<thead><tr><th>Operation</th><th>Complexity (Big O)</th><th>Remarks</th></tr></thead>
 <tbody>
-<tr><td>🔍 search(key)</td><td>O(log n)</td><td>Navigates levels and linked leaves.</td></tr>
-<tr><td>🔎 rangeSearch</td><td>O(log n + m)</td><td>m is the number of records in range.</td></tr>
-<tr><td>➕ insert</td><td>O(log n) average</td><td>May cause overflow or merge.</td></tr>
-<tr><td>❌ delete</td><td>O(log n + k)</td><td>k leaves containing the key to delete.</td></tr>
+<tr>
+  <td>🔍 search(key)</td>
+  <td>O(1 + k)</td>
+  <td>
+    1 root page + 1 level-1 page + 1 leaf page plus <code>k</code> overflow pages linked to the searched key.
+  </td>
+</tr>
+<tr>
+  <td>🔎 rangeSearch</td>
+  <td>O(1 + m/l + k)</td>
+  <td>
+    <code>m</code> = number of matching records, <code>l</code> = leaf factor; includes overflow pages for duplicates.
+  </td>
+</tr>
+<tr>
+  <td>➕ insert</td>
+  <td>O(1)</td>
+  <td>
+    Typically 1 root, 1 level-1, and 1 leaf page accessed; may write extra pages for overflow or merges.
+  </td>
+</tr>
+<tr>
+  <td>❌ delete</td>
+  <td>O(1 + k)</td>
+  <td>
+    <code>k</code> leaf pages containing the key (including overflow); requires reading and rewriting them.
+  </td>
+</tr>
 </tbody>
 </table>
 <hr>
+
 </body></html>
