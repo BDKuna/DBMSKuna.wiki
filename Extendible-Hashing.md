@@ -1,52 +1,53 @@
 ## ⚙️ Descripción General
-El Extendible Hash Tree (EHTree) implementa una variante de hashing dinámico donde la cantidad de buckets crece de forma controlada a medida que se presentan colisiones. El índice está estructurado como un árbol binario de prefijos de bits del hash de la clave. Cada hoja del árbol apunta a un bucket en disco, con capacidad limitada y soporte para overflow chaining cuando se alcanza la máxima profundidad.
+The Extendible Hash Tree (EHTree) implements a variant of dynamic hashing where the number of buckets grows in a controlled manner as collisions occur. The index is structured as a binary tree based on the prefix bits of the key's hash. Each leaf node in the tree points to a disk-resident bucket, with limited capacity and support for overflow chaining when the maximum depth is reached.
+
 ### Componentes:
-* `TreeNode`: Nodo interno o hoja con prefijos binarios que guían la inserción.
+* `TreeNode`: Internal or leaf node with binary prefixes that guide insertions.
 
-* `Bucket`: Almacena físicamente registros `Record(key, pointer)`, con soporte para encadenamiento.
+* `Bucket`: Physically stores `Record(key, pointer)` entries, supporting overflow chaining.
 
-* `FileManager`: Maneja acceso, creación y escritura de buckets físicos en archivo `.db`.
+* `FileManager`: Handles access, creation, and writing of physical  `.db` bucket files.
 
-* `self.root`: Nodo raíz del árbol de prefijos, persistido en un archivo `.tree`.
+* `self.root`: Root node of the prefix tree, persisted in a `.tree` file.
 
-### Flujo básico de operaciones:
-* Hashing: Se calcula un hash SHA-256 (para strings) o `hash()` (otros) de la clave.
+### Basic Operation Flow:
+* Hashing: A SHA-256 hash (for strings) or `hash()` (for other types) is computed from the key.
 
-* Indexación: Se obtiene el prefijo binario del hash y se navega por el árbol hasta una hoja.
+* Indexing: A binary prefix of the hash is extracted and used to navigate the tree to a leaf.
 
-* Bucket: Se accede al bucket correspondiente y se realiza la operación solicitada.
+* Bucket: The corresponding bucket is accessed, and the requested operation is executed.
 
 ## 🔍 search(key):
-Busca una clave exacta en el índice y devuelve su posición en el archivo de datos si existe.
-### Proceso:
-1. Generar el hash binario de la clave (`_hash_bits`).
+Searches for an exact key in the index and returns its physical position in the data file if found.
+### Steps:
+1. Generate the binary hash of the key (`_hash_bits`).
 
-2. Navegar por el árbol usando los bits hasta llegar a una hoja (`_find_leaf_node`).
+2. Traverse the tree using the hash bits until reaching a leaf (`_find_leaf_node`).
 
-3. Cargar el bucket correspondiente.
+3. Load the corresponding bucket.
 
-4. Buscar la clave de forma secuencial en el bucket y sus posibles overflow buckets.
+4. Search sequentially within the bucket and its overflow chain.
 
-```
+```python
 def search(self, key) -> list[int]:
     bits = self._hash_bits(key)
     leaf = self._find_leaf_node(bits)
     r = self.fm.load_bucket(leaf.bucket_id).search(key)
     return [] if r is None else [r.pointer]
 ```
-⚡ Operación eficiente en promedio (O(1)), pero puede degradarse si hay muchos buckets encadenados por overflow.
+⚡ Efficient in average case (O(1)), but may degrade if there are many chained overflow buckets.
 
 
-## ❌ remove
-Elimina un registro asociado a una clave si existe. La eliminación es lógica y actualiza el archivo.
-### Pasos:
-1. Se calcula el hash de la clave y se ubica el bucket correspondiente.
+## ❌ remove(key)
+Deletes a record associated with a key if it exists. This is a logical deletion that updates the file.
+### Steps:
+1. Compute the key's hash and locate the corresponding bucket.
 
-2. Se elimina el `Record` dentro del bucket y se guarda.
+2. Delete the `Record` from the bucket and save the update.
 
-3. Si la clave se encuentra en un bucket de overflow que queda vacío, se recicla y se actualiza el enlace.
+3. If the key is in an overflow bucket that becomes empty, recycle it and update links.
 
-```
+```python
 def delete(self, key):
     bits = self._hash_bits(key)
     leaf = self._find_leaf_node(bits)
@@ -54,18 +55,20 @@ def delete(self, key):
     if b.delete(key):
         self._save_tree()
 ```
-♻️ Soporta reciclaje de buckets vacíos en overflow, pero no realiza merge ni reequilibrado del árbol.
+♻️ Supports recycling of empty overflow buckets, but does not perform merging or tree rebalancing.
 
 ## ➕ add(key, pos):
-Inserta un nuevo registro en el índice, con clave `key` y posición física `pos`.
-### Comportamiento:
-* Si el bucket tiene espacio, se inserta directamente.
+Inserts a new record into the index, where key is the `key` and `pos` is the physical file position.
 
-* Si está lleno:
-> Si no alcanzó la profundidad máxima: se realiza split del nodo hoja (se crea un nuevo bit de profundidad y se redistribuyen los registros).
-> Si está al límite (`max_depth`): se encadena un nuevo bucket de overflow.
+### Behavior:
 
-```
+* If the bucket has space, the record is inserted directly.
+
+* If full:
+> If the leaf node hasn't reached max depth: a split is performed, increasing depth and redistributing records.
+> If max depth is reached: a new overflow bucket is chained.
+
+```python
 def insert(self, pointer, key):
     ...
     if b.insert(rec): return
@@ -74,59 +77,61 @@ def insert(self, pointer, key):
     else:
         self._split_leaf(leaf, new_rec=rec)
 ```
-📌 Esta inserción puede implicar una reestructuración parcial del árbol y la creación de nuevos buckets físicos.
+📌 Insertions may trigger partial tree restructuring and creation of new physical buckets.
 
 
 ## 🔎 rangeSearch(lo, hi)
-Busca todos los registros cuyas claves estén dentro del rango `[lo, hi]`.
+Finds all records with keys in the `[lo, hi]` range.
 
-### Implementación:
-* No utiliza el árbol ni los buckets de forma estructurada.
-* Se realiza un recorrido completo del índice (`get_all`) y se filtra en memoria.
+### Implementation:
+* Does not use the tree or buckets structurally.
+* Performs a full scan of the index (`get_all`)  and filters results in memory.
 
-```
+``` python
 for rec in self.get_all():
     if lo <= rec.key <= hi:
         out.append(rec.pointer)
 ```
-Esta implementación es costosa `O(n)`, ya que recorre todos los registros. Incluida solo por compatibilidad con el sistema general y pruebas.
+This implementation is expensive (`O(n)`) and included primarily for compatibility with the system and testing purposes.
 
-## ⚠️ Limitaciones y Observaciones de Rendimiento
+## ⚠️ Limitations and Performance Observations
 
-### 📊 Variabilidad en el rendimiento de inserciones
-Los gráficos de rendimiento muestran que el Extendible Hash Tree (línea verde) presenta picos significativos de tiempo y lecturas de memoria durante las inserciones. Esto ocurre por varios factores inherentes al diseño dinámico y persistente del índice:
+### 📊 Variability in Insertion Performance
+Performance graphs show that Extendible Hash Tree (green line) exhibits significant spikes in insertion time and memory reads. This is caused by several factors inherent to the dynamic and persistent design of the index.
 
-### 🔁 Costos por splits y rehashing
-Cuando un bucket se llena, se realiza un split del nodo hoja en el árbol de prefijos, lo que implica
-* Creación de nuevos nodos (`TreeNode`) en el árbol.
-* Redistribución de todos los registros en buckets nuevos.
-* Escritura de múltiples buckets en disco (lecturas/escrituras intensivas).
+### 🔁 Cost of Splits and Rehashing
+When a bucket is full, the corresponding leaf node is split, which involves:
+* Creating new (`TreeNode`) instances in the tree.
+* Redistributing all records across new buckets.
+* Writing multiple buckets to disk (high read/write intensity).
 
-Estos eventos causan los picos observados en:
-* Figura: Comparación de lecturas de memoria por inserción entre B+Tree, AVL y EHTree. Se observa mayor variabilidad en el hash extendible debido a splits y acceso a buckets encadenados.
+These events lead to the spikes seen in:
 
-### 💾 Persistencia y acceso a disco
-Cada operación de inserción, búsqueda o eliminación implica:
-* Lectura/escritura del bucket en disco mediante `FileManager`.
-* Actualización del árbol (`.tree`) cuando hay cambios estructurales.
-Esto introduce una sobrecarga por I/O que no está presente en estructuras puramente en memoria.
+* Chart: Memory reads per insertion comparison between B+Tree, AVL, and EHTree. Extendible Hash shows more variability due to splits and access to chained buckets.
+
+### 💾 Persistence and Disk Access
+Each insert, search, or delete operation involves:
+* Reading/writing the bucket on disk via `FileManager`.
+* Updating the tree (`.tree`)  if structural changes occur.
+This introduces I/O overhead that is not present in purely in-memory structures.
 
 ### ♻️ Encadenamiento en profundidad máxima
-* Si un bucket se llena y el nodo hoja ha alcanzado `max_depth`, se aplica overflow chaining.
-* Esta estrategia puede derivar en búsquedas lineales dentro de la cadena de buckets si hay muchas colisiones.
-* Aunque no se ve inmediatamente en los tiempos, la segunda gráfica muestra picos aleatorios de lecturas, probablemente asociados a accesos a buckets encadenados.
+* If a bucket becomes full and the leaf node has reached `max_depth`, overflow chaining is used.
+* This strategy may lead to linear search in long bucket chains if many collisions occur.
+* Although this doesn’t always affect average times, the second graph shows random read spikes likely due to deep chained accesses.
 
 
-## 📋 Resumen de operaciones – Extendible Hash Tree (EHTree)
+## 📋 Operation Summary – Extendible Hash Tree (EHTree)
 
 
-Operación | Tiempo esperado | ¿Soporta duplicados? | Observación
+Operation | Expected Time | Supports Duplicates? | Notes
 -- | -- | -- | --
-🔍 search(key) | O(1) promedio  O(d) en overflow | ❌ No | Se navega por el árbol usando bits del hash. Puede degradarse con buckets encadenados.
-❌ remove(key) | O(1) promedio | ❌ No | Se borra del bucket correspondiente. Si el overflow queda vacío, se recicla.
-➕ add(key, pos) | O(1) promedio  O(n) con split | ❌ No | Inserción eficiente salvo cuando hay desbordes que disparan splits o encadenamiento.
-🔎 rangeSearch(lo, hi) | O(n) | ✅ Sí | No usa el índice. Se hace un recorrido completo y filtrado en memoria.
+🔍 search(key) | O(1) average, O(d) with overflow | ❌ No | Navigates tree via hash bits. May degrade with long chains.
+❌ remove(key) | O(1) average | ❌ No | Deletes from corresponding bucket. Recycles empty overflow.
+➕ add(key, pos) | O(1) average, O(n) with splits | ❌ No | Efficient insertion except during splits or chaining.
+🔎 rangeSearch(lo, hi) | O(n) | ✅ Yes | Full traversal + in-memory filtering. No index used.
 
-ℹ️ `d` representa la longitud de la cadena de overflow buckets en caso de colisiones.
+
+ℹ️ `d`  refers to the length of the overflow chain in case of collisions.
 
 
