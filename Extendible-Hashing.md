@@ -134,14 +134,20 @@ All of this happens during the first insertion, making it significantly more exp
 ## 📋 Operation Summary – Extendible Hash Tree (EHTree)
 
 
-Operation | Expected Time | Supports Duplicates? | Notes
--- | -- | -- | --
-🔍 search(key) | O(1) average, O(d) with overflow | ❌ No | Navigates tree via hash bits. May degrade with long chains.
-❌ remove(key) | O(1) average | ❌ No | Deletes from corresponding bucket. Recycles empty overflow.
-➕ add(key, pos) | O(1) average, O(n) with splits | ❌ No | Efficient insertion except during splits or chaining.
-🔎 rangeSearch(lo, hi) | O(n) | ✅ Yes | Full traversal + in-memory filtering. No index used.
+Operation | Disk Complexity | Description
+-- | -- | --
+🔍 search(key) | O(1) reads (expected) | Direct access via bit prefix and one bucket read. Traverses tree depth-wise, but shallow.
+🔎 rangeSearch(a,b) | O(N) reads | Performs full scan across all buckets and filters in memory.
+➕ insert(key, pos) | O(1) reads/writes (avg) O(log N) (worst case) | Fast unless split occurs, which may recurse; still depth remains bounded.
+❌ delete(key) | O(1) reads/writes | Locates and deletes from the appropriate bucket; may recycle overflow chains.
+📋 getAll() | O(N) reads | Scans and merges all buckets recursively.
 
 
-ℹ️ `d`  refers to the length of the overflow chain in case of collisions.
 
+🧠 Notes:
+Buckets are stored as fixed-size disk pages and may overflow into chained buckets (handled efficiently).
+
+The directory tree grows only as needed, keeping insertion fast on average.
+
+Range queries are inefficient (linear scan) due to lack of ordering — this is the tradeoff for fast point queries.
 
