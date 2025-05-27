@@ -23,7 +23,7 @@ parser.execute_sql(sql)
 
 The method requires a string that contains the SQL instruction.
 
-Our custom frontend application can also be used. The usage of this application is shown [here]().
+Our custom frontend application can also be used. The usage of this application is shown [here](Frontend).
 
 ## General information
 Each instruction is separated by a semicolon (`;`). If a instruction throws an error when executed, all the following intructions won't be executed.
