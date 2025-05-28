@@ -55,6 +55,60 @@ Each index was tested with **1,000 insertions** using a controlled dataset, and 
 
 📌 Ideal for spatial and multidimensional queries (e.g., points, rectangles).
 
----
+
+## Comparision between indexes:
+
+### 🕒 Execution Time Comparison
+The following charts show the execution time (in seconds, log scale) for the most common operations with different dataset sizes (100, 1000, and 10000 records):
+
+![bd1](https://github.com/user-attachments/assets/a837ec01-555b-4ffc-b480-3146dfaa09b3)
+![bd2](https://github.com/user-attachments/assets/9c627468-7644-47f2-bff7-8a682bdbf5c0)
+![bd3](https://github.com/user-attachments/assets/aa3e9814-fb90-4071-bc4a-de6cf840bccc)
+ 
+
+#### 📊 Operations evaluated:
+
+* 🏗️ Index Creation
+
+* 🔎 Range Query
+
+* 🔼 Greater Than Query
+
+* ⚖️ Equality Query
+
+* 🗑️ Index Drop
+
+#### 📈 General observations:
+
+* 🔵 Index Creation: HASH and AVL are the most expensive due to persistence and restructuring (splits, chaining, and rotations). ISAM and B+Tree show better scalability as the dataset grows.
+
+* 🟠 Range and Greater Queries: B+Tree and AVL are clearly superior, as they are ordered structures. HASH performs poorly since it is not designed for range searches.
+
+* 🔴 Equality Queries: HASH is the fastest for exact match queries, as expected. B+Tree and ISAM are also competitive thanks to their internal order.
+
+* 🟣 Index Drop: All indexes have similar (very low) times, except HASH when the bucket file is very large.
+
+
+#### 📌 Conclusion:
+Each index has its own specialization. For range queries or comparisons, ordered trees (B+Tree and AVL) are superior. For exact match searches, HASH is faster.
+
+### 💾 Disk Reads Comparison
+The following charts show the total number of disk reads per operation with different dataset sizes (100, 1000, and 10000 records), also in log scale.
+
+![bd4](https://github.com/user-attachments/assets/418c645c-7ca6-48cf-86c9-3dab715cbfb7)
+![bd5](https://github.com/user-attachments/assets/3ed3e59f-3195-4076-a552-dd921f70d583)
+![bd6](https://github.com/user-attachments/assets/fdb7a9da-ce97-45fa-9cc8-39249e69866d)
+
+#### 📈 General observations:
+
+* 📥 Index Creation: HASH and AVL involve the highest number of disk reads due to multiple accesses to buckets or intermediate nodes. ISAM and B+Tree are more efficient in this aspect, with more controlled access.
+
+* 🔎 Range and Greater Queries: Again, B+Tree, AVL, and ISAM require fewer accesses than HASH because they take advantage of data order to minimize lookups.
+
+* ⚖️ Equality Queries: HASH is the most efficient, reducing the read to a single bucket if there is no chaining.
+
+#### 📌 Conclusion:
+Ordered structures are more efficient for complex queries, while HASH excels at equality but requires more disk I/O for its initial construction.
+
 
 
