@@ -98,17 +98,91 @@ sim = cosine_similarity(query_vec, vec)[0][0]
 
 ### 📁 Inverted Index KNN
 
-> Index class: `VisualInvertedIndex` in `build_inverted_index.py`
+> Index class: `VisualInvertedIndex` in `visual_index.py`
+> Built with: `build_inverted_index.py`
 > Queried with: `knn_invertido_tfidf_stop.py`
 
+#### 🔧 visual\_index.py
+
 ```python
-index.insert(word_id, image_id, freq)
-candidates = index.get_candidates(nonzero_words)
+class VisualInvertedIndex:
+    def __init__(self):
+        self.index = {}  # word_id → {img_id: freq}
+
+    def insert(self, word_id, img_id, freq):
+        if word_id not in self.index:
+            self.index[word_id] = {}
+        self.index[word_id][img_id] = freq
+
+    def get_candidates(self, word_ids):
+        candidates = set()
+        for word_id in word_ids:
+            if word_id in self.index:
+                candidates.update(self.index[word_id].keys())
+        return candidates
+
+    def save(self, path):
+        with open(path, 'wb') as f:
+            pickle.dump(self.index, f)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, 'rb') as f:
+            data = pickle.load(f)
+        obj = cls()
+        obj.index = data
+        return obj
 ```
 
-* Each visual word maps to the images in which it appears.
-* The query compares **only** with these candidates (reducing cost).
-* Output: `inverted_index_k{K}.pkl`
+#### 🛠️ build\_inverted\_index.py
+
+```python
+index = VisualInvertedIndex()
+
+for fname in tqdm(files):
+    path = os.path.join(HIST_FOLDER, fname)
+    hist = np.load(path)
+    if hist is None or len(hist) == 0:
+        continue
+    img_id = int(os.path.splitext(fname)[0])
+    for word_id, freq in enumerate(hist):
+        if freq > 0:
+            index.insert(word_id, img_id, int(freq))
+
+index.save(OUT_PATH)
+```
+
+* Reads each histogram and inserts non-zero frequencies into the index.
+* Output: `visual_index_k{K}.pkl`
+
+#### 🔎 knn\_invertido\_tfidf\_stop.py
+
+```python
+index = VisualInvertedIndex.load(INDEX_PATH)
+query_vec = tfidf_dict[QUERY_ID].reshape(1, -1)
+nonzero_words = np.nonzero(query_vec)[1]
+candidates = index.get_candidates(nonzero_words)
+
+candidates_vectors = []
+candidates_ids = []
+for img_id in candidates:
+    if str(img_id) == QUERY_ID:
+        continue
+    vec = tfidf_dict.get(str(img_id))
+    if vec is not None:
+        candidates_ids.append(img_id)
+        candidates_vectors.append(vec)
+
+candidates_matrix = np.stack(candidates_vectors)
+similarities = cosine_similarity(query_vec, candidates_matrix)[0]
+
+# Get Top-K
+top_indices = similarities.argsort()[::-1][:8]
+```
+
+* Loads index and filters candidates based on query histogram.
+* Only candidate images are compared.
+* Improves search efficiency over full linear scan.
 
 ---
 
