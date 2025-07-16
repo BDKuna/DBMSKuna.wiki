@@ -1,5 +1,3 @@
-# 🧠 Backend: Local Descriptors
-
 This section documents the backend implementation for managing local descriptors in multimedia databases. Unlike structured text, objects such as images or audio files are represented using feature vectors that capture their most relevant content-based characteristics.
 
 The general pipeline includes:
