@@ -192,21 +192,6 @@ top = heapq.nlargest(5, results)
 * Significantly reduces computation cost.
 
 ---
-## 🔢 Benchmark & Performance Evaluation
-
-> Benchmark script: `benchmark_knn_audio.py`
-
-### Compared Methods:
-
-* **Sequential KNN** — Linear comparison against all audios
-* **Inverted Index KNN** — Reduced candidate set
-* **FAISS (HNSW)** — Approximate but highly scalable search
-
-```python
-faiss_index = faiss.IndexHNSWFlat(query_vec.shape[1], 32)
-faiss_index.add(tfidf_subset)
-D, I = faiss_index.search(query_vec, 5)
-```
 
 ### ⚖️ Results Sample:
 
