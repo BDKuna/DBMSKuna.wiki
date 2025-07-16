@@ -24,4 +24,9 @@ In this project, we explore how to efficiently organize and index large volumes 
 9. [Example Use Cases](Use-Cases)
 
 
-
+## 🚀 Second Part: Multidimensional-Kuna
+1. [Introduction](What-is-DBMSKuna)
+2. [Backend: Inverted Index - text](Indexing-Techniques)
+3. [Backend: Local Descriptors]()
+4. [Frontend](DBManager-Technical-Explanation)
+5. [Experimental Results](DBManager-Technical-Explanation)
