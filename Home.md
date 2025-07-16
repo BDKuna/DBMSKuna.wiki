@@ -25,6 +25,9 @@ In this project, we explore how to efficiently organize and index large volumes 
 
 
 ## 🚀 Second Part: Multidimensional-Kuna
-1. [Introduction](Introduction)
-2. [Backend: Inverted Index ‐ text](Backend: Inverted Index ‐ text)
-5. [Experimental Results](Experimental-Results)
+
+1. [Introduction - Multidimensional](Introduction---Multidimensional)
+2. [Backend: Inverted Index - Text](Backend--Inverted-Index---Text)
+3. [Backend: Local Descriptors](Backend--Local-Descriptors)
+4. [Frontend - Multidimensional](Frontend---Multidimensional)
+5. [Experimental Results - Multimedia](Experimental-Results---Multimedia)
