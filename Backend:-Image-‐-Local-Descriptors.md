@@ -249,17 +249,12 @@ tfidf_reduced = pca.fit_transform(tfidf_matrix)
    * Replace `pickle` with `HDF5` or `Zarr` for structured binary storage.
    * Indexed access and compression would enhance scalability.
 
-3. **Dimensionality Reduction (Image & Audio)**:
-
-   * Use `PCA` or `Autoencoders` on TF-IDF vectors to reduce their dimensionality.
-   * Reduces both memory and computational load with minimal performance loss.
-
-4. **Parallelization and Batching**:
+3. **Parallelization and Batching**:
 
    * Histogram extraction, TF-IDF transformation, and similarity comparisons can be parallelized.
    * GPU acceleration for feature extraction (e.g., SIFT via CUDA-SIFT).
 
-5. **Enhanced Index Structures**:
+4. **Enhanced Index Structures**:
 
    * Extend inverted index with document frequency statistics to support better pruning.
    * Hybrid indexes (inverted + FAISS fallback).
