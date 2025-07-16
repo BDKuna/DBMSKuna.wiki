@@ -242,4 +242,3 @@ All outputs (`mfcc_index.pkl`, `codebook_audio_k100.pkl`, `histograms_audio_k100
 
 ---
 
-**Next page:** [[Backend: Image - Local Descriptors](https://chatgpt.com/c/Backend--Image---Local-Descriptors)](Backend--Image---Local-Descriptors)
