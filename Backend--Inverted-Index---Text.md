@@ -78,6 +78,24 @@ Do that _magic_ sort. Here l1 and r1 are the begin and end for a range of bucket
 
 We iterate over buckets from B1 merging one by one with buckets from B2. Here when we are looking to fill a new bucket (until limit) we will have the _rests_ from B1 and B2, they should be used for the next bucket. Of course, we stop until the range of buckets B1 and B2 were processed at all.
 
+```python
+while b1 or b2:
+    end_b1 = i == r1
+    end_b2 = j == r2
+
+    current, b1, b2, advance_b1, advance_b2 = self._merge_until_limit(current, b1, b2, end_b1, end_b2)
+    output_file.append(current)
+    generated += 1
+    current = {}
+
+    if advance_b1 and i < r1:
+        i += 1
+        b1 = self.file.read(i)
+
+    if advance_b2 and j < r2:
+        j += 1
+        b2 = self.file.read(j)
+```
 
 
 
