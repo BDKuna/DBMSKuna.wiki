@@ -229,28 +229,35 @@ N = 2000  | Sec: 0.812s | Inv: 0.051s | FAISS: 0.023s
 * Visual words histograms (e.g., K=1000) yield high-dimensional vectors.
 * Cosine similarity loses precision in sparse spaces.
 * Indexing cost increases significantly.
+* The same limitation applies to **audio TF-IDF histograms**, especially when using high-resolution MFCC bins.
 
 ### 🔹 Potential Optimizations
 
 1. **SPIMI (Single-Pass In-Memory Indexing)**:
 
-   * Currently, the inverted index is built in RAM.
-   * SPIMI could reduce memory pressure by writing blocks to disk.
-   * Useful for massive datasets.
+   * Currently, the inverted index for both image and audio is built in memory.
+   * Using SPIMI would reduce memory consumption by flushing intermediate blocks to disk.
+   * Especially valuable for large datasets (>100k samples).
 
-2. **Efficient Storage**:
+2. **Efficient Storage Formats**:
 
-   * Replace `pickle` with binary formats (e.g., `HDF5`, `LMDB`).
-   * Compress histograms and index entries.
+   * Replace `pickle` with `HDF5` or `Zarr` for structured binary storage.
+   * Indexed access and compression would enhance scalability.
 
-3. **Dimensionality Reduction**:
+3. **Dimensionality Reduction (Image & Audio)**:
 
-   * Apply `PCA` to TF-IDF vectors before indexing with FAISS.
-   * Reduces search time with minimal accuracy loss.
+   * Use `PCA` or `Autoencoders` on TF-IDF vectors to reduce their dimensionality.
+   * Reduces both memory and computational load with minimal performance loss.
 
-4. **Advanced FAISS Indexes**:
+4. **Parallelization and Batching**:
 
-   * Test `IVF+PQ`, `HNSW+PQ`, or GPU acceleration for millions of entries.
+   * Histogram extraction, TF-IDF transformation, and similarity comparisons can be parallelized.
+   * GPU acceleration for feature extraction (e.g., SIFT via CUDA-SIFT).
+
+5. **Enhanced Index Structures**:
+
+   * Extend inverted index with document frequency statistics to support better pruning.
+   * Hybrid indexes (inverted + FAISS fallback).
 
 ---
 
