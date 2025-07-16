@@ -115,17 +115,83 @@ for audio_id, vec in tfidf_index.items():
 > Built with: `build_audio_inverted_index.py`
 > Queried with: `knn_invertido_audio.py`
 
+#### 🔧 audio\_index.py
+
 ```python
-index.insert(word_id, audio_id, int(freq))
-...
-candidates = index.get_candidates(nonzero_words)
+class AudioInvertedIndex:
+    def __init__(self):
+        self.index = {}  # word_id -> {audio_id: frequency}
+
+    def insert(self, word_id, audio_id, freq):
+        if word_id not in self.index:
+            self.index[word_id] = {}
+        self.index[word_id][audio_id] = freq
+
+    def get_candidates(self, word_ids):
+        candidates = set()
+        for word in word_ids:
+            if word in self.index:
+                candidates.update(self.index[word].keys())
+        return candidates
+
+    def save(self, path):
+        with open(path, "wb") as f:
+            pickle.dump(self.index, f)
+
+    @classmethod
+    def load(cls, path):
+        with open(path, "rb") as f:
+            data = pickle.load(f)
+        obj = cls()
+        obj.index = data
+        return obj
 ```
 
-* Each acoustic word maps to the audios in which it appears.
-* The query compares only with these candidates.
+#### 🛠️ build\_audio\_inverted\_index.py
+
+```python
+with open(HIST_PATH, "rb") as f:
+    histograms = pickle.load(f)
+
+index = AudioInvertedIndex()
+
+for audio_id, hist in histograms.items():
+    for word_id, freq in enumerate(hist):
+        if freq > 0:
+            index.insert(word_id, audio_id, int(freq))
+
+index.save(INDEX_PATH)
+```
+
+* Takes each histogram and inserts non-zero frequencies into the inverted index.
+* Saves the full structure into `audio_index_k100.pkl`
+
+#### 🔎 knn\_invertido\_audio.py
+
+```python
+idf_vector = ...
+index = AudioInvertedIndex.load(INDEX_PATH)
+
+query_hist = build_histogram_from_mfcc(mfcc, centroids)
+query_tfidf = tfidf_transform(query_hist, idf_vector).reshape(1, -1)
+
+nonzero_words = np.nonzero(query_hist)[0]
+candidates = index.get_candidates(nonzero_words)
+
+results = []
+for audio_id in candidates:
+    vec = tfidf_index.get(audio_id)
+    if vec is not None:
+        sim = cosine_similarity(query_tfidf, vec.reshape(1, -1))[0][0]
+        results.append((sim, audio_id))
+
+top = heapq.nlargest(5, results)
+```
+
+* Only audio IDs containing shared words with the query are compared.
+* Significantly reduces computation cost.
 
 ---
-
 ## 🔢 Benchmark & Performance Evaluation
 
 > Benchmark script: `benchmark_knn_audio.py`
