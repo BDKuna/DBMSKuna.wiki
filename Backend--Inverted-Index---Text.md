@@ -6,6 +6,26 @@ We choose the dataset [www.kaggle.com/datasets/cryptexcode/mpst-movie-plot-synop
 
 # Preprocessing
 
+```python
+def bagOfWords(text:str) -> Dict[str, int]:
+    """
+    1) Llama a preprocess()
+    2) Pasa a minúsculas, limpia puntuación
+    3) Filtra stop-words en inglés
+    4) Aplica stemming
+    5) Cuenta frecuencias → {stem: tf}
+    """
+    tf = {}
+    for tok in text.split():
+        w = tok.lower()                  # minúsculas
+        w = _CLEAN_RE.sub('', w)         # quita signos, deja alfanuméricos
+        if not w or w in _STOPWORDS:     # descartar
+            continue
+        w = _STEMMER.stem(w)             # stemming
+        tf[w] = tf.get(w, 0) + 1
+    return tf
+```
+
 # InvertedFile
 
 We got the BOW for a doc $D$, so we will save it in an inverted way. It means that for each word $w_i$ from BOW, we save the id of $D$ and frequency of $w_i$ in $D$. They are stored in a bucket, we have to be sure that the bucket doesn't pass a limit. Remember that it allows to search them easily (Fixed-length format files). 
@@ -160,5 +180,5 @@ def searchQuery(self, consulta: str, limit: int) -> list[str]:
 
 ```
 
-
+Note that _get_by_word function is optimized because the inverted file is sorted.
 
