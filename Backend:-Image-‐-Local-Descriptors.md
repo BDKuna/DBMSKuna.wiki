@@ -236,7 +236,7 @@ pca = PCA(n_components=128)
 tfidf_reduced = pca.fit_transform(tfidf_matrix)
 ```
 
-### 🔹 Potential Optimizations
+## 🔹 Potential Optimizations
 
 1. **SPIMI (Single-Pass In-Memory Indexing)**:
 
@@ -279,4 +279,3 @@ This backend supports efficient content-based image retrieval by:
 
 ---
 
-**Next page:** [[Backend: Text - Local Descriptors](https://chatgpt.com/c/Backend--Text---Local-Descriptors)](Backend--Text---Local-Descriptors)
