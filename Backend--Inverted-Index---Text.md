@@ -14,7 +14,7 @@ We got the BOW for a doc $D$, so we will save it in an inverted way. It means th
 
 Now for make queries, we need to search over all documents that has a specific word. Since InvertedFile has words and docs, we need to sort them to improve time searching
 
-For that we use that SPIMI algorithm. 
+For that we follow the idea from SPIMI algorithm. 
 
 ## Step 1: Sort each bucket
 
@@ -95,6 +95,69 @@ while b1 or b2:
     if advance_b2 and j < r2:
         j += 1
         b2 = self.file.read(j)
+```
+
+# Queries
+
+Preprocess the text from query. For each preprocessed word and frequency, search which documents has at least one of them. For each document construct the characteristic vector and normalize it with TF-IDF. Finally, apply cosine similarity to get which of the vectors has highest similarity and return the best of them.
+
+```python
+def searchQuery(self, consulta: str, limit: int) -> list[str]:
+    query_tf_original = bagOfWords(consulta)
+    total_docs = self.docfile._read_header()
+
+    # Filtra palabras que no tienen resultados en el índice
+    query_tf = {}
+    vector_doc = []
+
+    for word, tf in query_tf_original.items():
+        result = self._get_by_word(word)
+        if result:
+            query_tf[word] = tf
+            vector_doc.append(result)
+        else:
+            print(f"Palabra ignorada (sin resultados): '{word}'")
+
+    if not vector_doc:
+        print("Ninguna palabra de la consulta está en el índice. No se encontraron resultados.")
+        return []
+
+    query_tf_idf = {}
+    for (word, tf), (postings, df) in zip(query_tf.items(), vector_doc):
+        idf = math.log((total_docs + 1) / (df + 1)) + 1  # Smooth IDF
+        query_tf_idf[word] = tf * idf
+
+    query_norm = math.sqrt(sum(value ** 2 for value in query_tf_idf.values()))
+
+    score = {}
+
+    # 2. Calcular TF-IDF para cada documento y su similitud
+    for i, (word, tf_q) in enumerate(query_tf.items()):
+        postings, df = vector_doc[i]
+        idf = math.log((total_docs + 1) / (df + 1)) + 1  # Smooth IDF
+        for doc_id, tf_d in postings.items():
+            tfidf_d = tf_d * idf
+
+            # Inicializa score y acumulador parcial
+            if doc_id not in score:
+                score[doc_id] = {"dot": 0.0, "doc_norm_sq": 0.0}
+
+            score[doc_id]["dot"] += tfidf_d * query_tf_idf[word]
+            score[doc_id]["doc_norm_sq"] += tfidf_d ** 2
+
+    # 3. Calcular similitud coseno
+    result = []
+    for doc_id, values in score.items():
+        dot = values["dot"]
+        doc_norm = math.sqrt(values["doc_norm_sq"])
+        if query_norm > 0 and doc_norm > 0:
+            sim = dot / (query_norm * doc_norm)
+            result.append((sim, doc_id))
+
+    # 4. Ordenar y devolver los doc_ids más similares
+    result.sort(reverse=True)  # mayor similitud primero
+    return [(doc_id, _) for _, doc_id in result[:limit]]
+
 ```
 
 
