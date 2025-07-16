@@ -242,3 +242,30 @@ All outputs (`mfcc_index.pkl`, `codebook_audio_k100.pkl`, `histograms_audio_k100
 
 ---
 
+⚠️ Limitations & Future Improvements
+
+🧭 Curse of Dimensionality
+
+Despite dimensionality reduction via TF-IDF, feature vectors remain high-dimensional (K=100+).
+
+In high dimensions, distance metrics like cosine similarity become less discriminative.
+
+This affects accuracy in both sequential and inverted index search.
+
+Future work could explore dimensionality reduction techniques like PCA or UMAP prior to similarity search.
+
+🧱 Memory and Indexing Optimizations
+
+Current inverted index is entirely in-memory and stored using plain Python dictionaries and pickle.
+
+For large datasets, memory consumption becomes a bottleneck.
+
+✅ Possible improvements:
+
+Implement SPIMI (Single-Pass In-Memory Indexing) to write intermediate blocks to disk.
+
+Replace pickle with memory-mapped formats (e.g. NumPy .memmap, HDF5).
+
+Use compression (e.g. zlib, lz4) to store index files efficiently.
+
+🚀 Advanced Retrieval Models
