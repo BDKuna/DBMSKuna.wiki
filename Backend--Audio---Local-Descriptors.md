@@ -193,16 +193,6 @@ top = heapq.nlargest(5, results)
 
 ---
 
-### ⚖️ Results Sample:
-
-```
-🎯 Benchmark KNN para Audio
-
-N = 1000  | Sec: 0.364s | Inv: 0.027s | FAISS: 0.019s
-N = 2000  | Sec: 0.784s | Inv: 0.021s | FAISS: 0.022s
-N = 4000  | Sec: 1.490s | Inv: 0.021s | FAISS: 0.043s
-N = 8000  | Sec: 2.942s | Inv: 0.024s | FAISS: 0.094s
-```
 
 ### 📊 Key Observations:
 
