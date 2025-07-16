@@ -1,246 +1,196 @@
-# 🎵 Backend: Audio - Local Descriptors
+# 🖼️ Backend: Image - Local Descriptors
 
-This section describes the complete development pipeline for implementing **content-based similarity search in audio**, using local descriptors (MFCC) and efficient indexing strategies. The system replicates the visual pipeline, adapted to the audio domain, and meets all requirements of the project guidelines.
+This section presents the complete backend development for **content-based image retrieval (CBIR)** using **SIFT descriptors**, the **Bag of Visual Words model**, **TF-IDF weighting**, and multiple **KNN search strategies** (sequential, inverted index, and FAISS-HNSW). The system is fully implemented over the **Fashion Product Images Dataset**.
 
 ---
 
-## 🌍 Dataset & Preprocessing
+## 👜 Dataset & Preprocessing
 
-* **Dataset Used**: [[Spotify Audio Features & Lyrics](https://www.kaggle.com/datasets/imuhammad/audio-features-and-lyrics-of-spotify-songs)](https://www.kaggle.com/datasets/imuhammad/audio-features-and-lyrics-of-spotify-songs)
-* **Format**: `.mp3` files, each with metadata.
-* **Audio Preprocessing**:
-
-  * Converted to **mono** and resampled to **22050 Hz**.
-  * Duration normalized to **30 seconds**.
-  * Output: Clean audio ready for MFCC extraction.
-
-> Implemented in: `extract_mfcc_audio.py`
+* **Dataset**: [[Fashion Product Images Dataset (Kaggle)](https://www.kaggle.com/datasets)](https://www.kaggle.com/datasets)
+* **Implemented in**: `extract_sift.py`, `image_utils.py`
 
 ```python
-def extraer_mfcc(path):
-    y, _ = librosa.load(path, sr=SAMPLE_RATE, mono=True, duration=DURATION)
-    mfcc = librosa.feature.mfcc(y=y, sr=SAMPLE_RATE, n_mfcc=N_MFCC)
-    return mfcc.T
+# Validate and resize images
+img = cv2.imread(path)
+img = cv2.resize(img, (224, 224))
 ```
 
-All MFCCs are saved as `.npy` files in `mfcc_descriptors/`, each named after the corresponding audio ID.
+* **Check image validity**: Using `verificar_dimensiones()`
+* **Filter valid metadata**: With `asociar_con_metadatos()`
+
+All images were resized and aligned with their metadata prior to descriptor extraction.
 
 ---
 
-## 🧠 Feature Extraction: MFCC
+## 🔍 Local Descriptor Extraction: SIFT
 
-After extraction, all descriptors are indexed for use in clustering:
-
-> Implemented in: `build_audio_index.py`
+> Implemented in: `extract_sift.py`
 
 ```python
-index[audio_id] = mfcc
+sift = cv2.SIFT_create()
+keypoints, descriptors = sift.detectAndCompute(img, None)
 ```
 
-The output is stored in `mfcc_index.pkl`, a dictionary mapping each audio ID to its MFCC matrix.
+* Extracted SIFT descriptors from each image.
+* Descriptors saved as `.npy` files in `descriptors/`.
 
 ---
 
-## 🧪 Acoustic Codebook Construction
+## 🔄️ Visual Vocabulary: KMeans Clustering
 
-### 🔹 KMeans Clustering (Codebook)
-
-> Implemented in: `build_audio_codebook.py`
+> Implemented in: `build_visual_dictionary.py`
 
 ```python
-kmeans = KMeans(n_clusters=K, random_state=42, n_init='auto', verbose=1)
-kmeans.fit(matrix)
+kmeans = KMeans(n_clusters=K, random_state=42, n_init='auto')
+kmeans.fit(descriptor_matrix)
 ```
 
-* Descriptors are stacked from up to 1,000,000 frames to form the training matrix.
-* Output: `codebook_audio_k100.pkl`, storing the 100 centroids as acoustic words.
+* Descriptors from all images stacked into a matrix `all_descriptors.npy`.
+* KMeans trained with `K=100`, `K=500`, and `K=1000`.
+* Output: `visual_words_k{K}.pkl` with learned visual words (centroids).
 
 ---
 
-## 📈 Histogram Representation (Bag of Acoustic Words)
-
-### 🔹 Building Histograms per Audio
+## 🔹 Image Representation: Bag of Visual Words (BoVW)
 
 > Implemented in: `build_histograms.py`
 
 ```python
-words = kmeans.predict(mfcc)
+words = kmeans.predict(desc)
 hist = np.bincount(words, minlength=K)
-histograms[audio_id] = hist
 ```
 
-* For each audio's MFCC, cluster labels are predicted.
-* A histogram of word frequencies is computed.
-* Output: `histograms_audio_k100.pkl`
+* Each descriptor is assigned to the closest centroid.
+* Histograms count the frequency of visual words.
+* Output: `.npy` files, later merged as `histograms_k{K}.pkl`
 
 ---
 
-## 🌟 TF-IDF Weighting
+## 🔢 TF-IDF Weighting
 
-> Implemented in: `tf_idf_audio.py`
+> Implemented in: `tf_idf.py`
 
 ```python
-idf = np.log((1 + N) / (1 + df)) + 1
-
 tf = vec / (np.sum(vec) + 1e-9)
+idf = np.log((1 + N) / (1 + df)) + 1
 tfidf = tf * idf
-tfidf_vectors[audio_id] = tfidf
 ```
 
-* Each histogram is normalized by term frequency (TF) and scaled by inverse document frequency (IDF).
-* Output: `tfidf_audio_k100.pkl`, mapping audio IDs to TF-IDF vectors.
+* Each histogram is normalized by term frequency.
+* Then scaled using global inverse document frequency.
+* Output: `tfidf_k{K}.pkl`, used for similarity search.
 
 ---
 
-## 🔍 KNN Search for Audio
+## 🔍️ KNN Search: Sequential & Inverted
 
-### 🔹 Sequential KNN
+### 🔍 Sequential KNN
 
-> Implemented in: `knn_secuencial_audio.py`
+> Implemented in: `knn_secuencial_tfidf.py`
 
 ```python
-query_vec = tfidf_transform(hist, idf_vector).reshape(1, -1)
-
-for audio_id, vec in tfidf_index.items():
-    sim = cosine_similarity(query_vec, vec.reshape(1, -1))[0][0]
-    heapq.heappush(heap, (sim, audio_id))
+query_vec = tfidf_transform(query_hist, idf_vector)
+sim = cosine_similarity(query_vec, vec)[0][0]
 ```
 
-* Uses `heapq.nlargest` to retrieve Top-K similar audios.
-* Query MFCC is converted to TF-IDF vector on the fly.
+* Computes cosine similarity between the query and all TF-IDF vectors.
+* Returns Top-K most similar image IDs.
 
-### 🔹 Inverted Index KNN
+### 📁 Inverted Index KNN
 
-> Index defined in: `audio_index.py`
-> Built with: `build_audio_inverted_index.py`
-> Queried with: `knn_invertido_audio.py`
-
-#### 🔧 audio\_index.py
+> Index class: `VisualInvertedIndex` in `build_inverted_index.py`
+> Queried with: `knn_invertido_tfidf_stop.py`
 
 ```python
-class AudioInvertedIndex:
-    def __init__(self):
-        self.index = {}  # word_id -> {audio_id: frequency}
-
-    def insert(self, word_id, audio_id, freq):
-        if word_id not in self.index:
-            self.index[word_id] = {}
-        self.index[word_id][audio_id] = freq
-
-    def get_candidates(self, word_ids):
-        candidates = set()
-        for word in word_ids:
-            if word in self.index:
-                candidates.update(self.index[word].keys())
-        return candidates
-
-    def save(self, path):
-        with open(path, "wb") as f:
-            pickle.dump(self.index, f)
-
-    @classmethod
-    def load(cls, path):
-        with open(path, "rb") as f:
-            data = pickle.load(f)
-        obj = cls()
-        obj.index = data
-        return obj
-```
-
-#### 🛠️ build\_audio\_inverted\_index.py
-
-```python
-with open(HIST_PATH, "rb") as f:
-    histograms = pickle.load(f)
-
-index = AudioInvertedIndex()
-
-for audio_id, hist in histograms.items():
-    for word_id, freq in enumerate(hist):
-        if freq > 0:
-            index.insert(word_id, audio_id, int(freq))
-
-index.save(INDEX_PATH)
-```
-
-* Takes each histogram and inserts non-zero frequencies into the inverted index.
-* Saves the full structure into `audio_index_k100.pkl`
-
-#### 🔎 knn\_invertido\_audio.py
-
-```python
-idf_vector = ...
-index = AudioInvertedIndex.load(INDEX_PATH)
-
-query_hist = build_histogram_from_mfcc(mfcc, centroids)
-query_tfidf = tfidf_transform(query_hist, idf_vector).reshape(1, -1)
-
-nonzero_words = np.nonzero(query_hist)[0]
+index.insert(word_id, image_id, freq)
 candidates = index.get_candidates(nonzero_words)
-
-results = []
-for audio_id in candidates:
-    vec = tfidf_index.get(audio_id)
-    if vec is not None:
-        sim = cosine_similarity(query_tfidf, vec.reshape(1, -1))[0][0]
-        results.append((sim, audio_id))
-
-top = heapq.nlargest(5, results)
 ```
 
-* Only audio IDs containing shared words with the query are compared.
-* Significantly reduces computation cost.
+* Each visual word maps to the images in which it appears.
+* The query compares **only** with these candidates (reducing cost).
+* Output: `inverted_index_k{K}.pkl`
 
 ---
 
-## 🔢 Benchmark & Performance Evaluation
+## 🔢 Fast Search: FAISS (HNSW)
 
-> Benchmark script: `benchmark_knn_audio.py`
-
-### Compared Methods:
-
-* **Sequential KNN** — Linear comparison against all audios
-* **Inverted Index KNN** — Reduced candidate set
-* **FAISS (HNSW)** — Approximate but highly scalable search
+> Implemented in: `benchmark_knn.py`
 
 ```python
-faiss_index = faiss.IndexHNSWFlat(query_vec.shape[1], 32)
-faiss_index.add(tfidf_subset)
-D, I = faiss_index.search(query_vec, 5)
+faiss_index = faiss.IndexHNSWFlat(d, 32)
+faiss_index.add(tfidf_matrix)
+D, I = faiss_index.search(query_vec, top_k)
 ```
 
-### ⚖️ Results Sample:
-
-```
-🎯 Benchmark KNN para Audio
-
-N = 1000  | Sec: 0.364s | Inv: 0.027s | FAISS: 0.019s
-N = 2000  | Sec: 0.784s | Inv: 0.021s | FAISS: 0.022s
-N = 4000  | Sec: 1.490s | Inv: 0.021s | FAISS: 0.043s
-N = 8000  | Sec: 2.942s | Inv: 0.024s | FAISS: 0.094s
-```
-
-### 📊 Key Observations:
-
-* Inverted indexing drastically reduces computation time.
-* FAISS performs best on large datasets.
-* TF-IDF improves accuracy by down-weighting common acoustic patterns.
+* FAISS performs **approximate nearest neighbor search**.
+* Ideal for large-scale datasets.
 
 ---
 
-## 🔎 Summary
+## ⚖️ Benchmarking
 
-This pipeline successfully implements an acoustic retrieval system that:
+> Implemented in: `benchmark_knn.py`
 
-* Uses MFCC for robust feature extraction.
-* Encodes audio files into vector histograms.
-* Applies TF-IDF for semantic weighting.
-* Supports efficient KNN queries using inverted indexing or FAISS.
+### Methods Compared:
 
-All outputs (`mfcc_index.pkl`, `codebook_audio_k100.pkl`, `histograms_audio_k100.pkl`, `tfidf_audio_k100.pkl`, `audio_index_k100.pkl`) are persistently stored and reused across search experiments.
+* `Sequential TF-IDF KNN`
+* `Inverted Index TF-IDF KNN`
+* `FAISS HNSW`
 
-> This fulfills the full-text and multimedia indexing criteria for audio as required in the project rubric.
+```bash
+N = 1000  | Sec: 0.422s | Inv: 0.045s | FAISS: 0.021s
+N = 2000  | Sec: 0.812s | Inv: 0.051s | FAISS: 0.023s
+...
+```
+
+* Performance recorded across different dataset sizes.
+* FAISS showed best scalability.
 
 ---
 
-**Next page:** [[Backend: Image - Local Descriptors](https://chatgpt.com/c/Backend--Image---Local-Descriptors)](Backend--Image---Local-Descriptors)
+## ⚠️ Limitations & Optimization
+
+### 🔹 Curse of Dimensionality
+
+* Visual words histograms (e.g., K=1000) yield high-dimensional vectors.
+* Cosine similarity loses precision in sparse spaces.
+* Indexing cost increases significantly.
+
+### 🔹 Potential Optimizations
+
+1. **SPIMI (Single-Pass In-Memory Indexing)**:
+
+   * Currently, the inverted index is built in RAM.
+   * SPIMI could reduce memory pressure by writing blocks to disk.
+   * Useful for massive datasets.
+
+2. **Efficient Storage**:
+
+   * Replace `pickle` with binary formats (e.g., `HDF5`, `LMDB`).
+   * Compress histograms and index entries.
+
+3. **Dimensionality Reduction**:
+
+   * Apply `PCA` to TF-IDF vectors before indexing with FAISS.
+   * Reduces search time with minimal accuracy loss.
+
+4. **Advanced FAISS Indexes**:
+
+   * Test `IVF+PQ`, `HNSW+PQ`, or GPU acceleration for millions of entries.
+
+---
+
+## 🔍 Summary
+
+This backend supports efficient content-based image retrieval by:
+
+* Extracting SIFT features from images.
+* Encoding them with a BoVW representation.
+* Enhancing semantic precision using TF-IDF.
+* Supporting fast similarity search via inverted index or FAISS.
+
+> All data structures (`descriptors/`, `visual_words_k.pkl`, `histograms_k.pkl`, `tfidf_k.pkl`, `inverted_index_k.pkl`) are stored persistently and reused for search.
+
+---
+
+**Next page:** [[Backend: Text - Local Descriptors](https://chatgpt.com/c/Backend--Text---Local-Descriptors)](Backend--Text---Local-Descriptors)
