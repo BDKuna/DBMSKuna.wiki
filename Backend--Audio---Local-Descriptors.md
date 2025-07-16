@@ -224,7 +224,7 @@ All outputs (`mfcc_index.pkl`, `codebook_audio_k100.pkl`, `histograms_audio_k100
 * Despite dimensionality reduction via TF-IDF, feature vectors remain high-dimensional (K=100+).
 * In high dimensions, distance metrics like cosine similarity become less discriminative.
 * This affects accuracy in both sequential and inverted index search.
-* Future work could explore **dimensionality reduction** techniques like PCA or UMAP prior to similarity search.
+* Future work could explore **dimensionality reduction** techniques like PCA or UMAP prior to similarity search like in Audio implementation.
 
 ### 🧱 Memory and Indexing Optimizations
 
