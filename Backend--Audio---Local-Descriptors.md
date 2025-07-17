@@ -236,13 +236,17 @@ All outputs (`mfcc_index.pkl`, `codebook_audio_k100.pkl`, `histograms_audio_k100
 
 ✅ Possible improvements:
 
-* Implement **SPIMI (Single-Pass In-Memory Indexing)** to write intermediate blocks to disk.
-* Replace pickle with **memory-mapped formats** (e.g. NumPy `.memmap`, `HDF5`).
-* Use compression (e.g. `zlib`, `lz4`) to store index files efficiently.
+While the current inverted index for audio is effective, it's fully in-memory and stored using Python dictionaries.
+-For large-scale audio collections (e.g., FMA full with 100k+ tracks), this becomes a scalability bottleneck.
+
+🛠 Possible extension:
+- Use SPIMI-based acoustic indexing for incremental construction.
+- Store histograms and TF-IDF in memory-mapped arrays or compressed formats like `HDF5` or `zarr`.
 
 ### 🚀 Advanced Retrieval Models
+Current approach uses MFCCs, which are interpretable but limited in expressiveness.
+- Use wav2vec 2.0 or Hubert embeddings for semantic-aware audio search.
+- Combine MFCC-based BoAW with transformer-based embeddings for hybrid retrieval (e.g., weighted late fusion).
 
-* Incorporate acoustic embedding models (e.g., wav2vec 2.0) instead of MFCCs.
-* Combine local (BoAW) and global embeddings for hybrid similarity models.
 
 ---
