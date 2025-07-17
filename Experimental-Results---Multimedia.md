@@ -9,16 +9,16 @@
 ### 7.1.1 Graphical Results
 
 <p float="left">
-  <img src="benchmark_plots/time_plain.png"  width="300" alt="time_plain"  />
-  <img src="benchmark_plots/time_web.png"    width="300" alt="time_web"    />
-  <img src="benchmark_plots/time_custom.png" width="300" alt="time_custom" />
+  <img width="1000" height="600" alt="time_plain" src="https://github.com/user-attachments/assets/a1365597-5b12-44ce-92a7-7a7f1f58a87f" />
+  <img width="1000" height="600" alt="time_web" src="https://github.com/user-attachments/assets/c97e364c-23eb-4a6b-ac8d-86f3b12f2b70" />
+  <img width="1000" height="600" alt="time_custom" src="https://github.com/user-attachments/assets/3563183e-7a42-4ff5-8144-7be20077c240" />
 </p>
 *Figure 1.* Search time (ms) vs dataset size for **plain**, **web**, and **custom** query modes.
 
 <p float="left">
-  <img src="benchmark_plots/jaccard_avg_plain_top5.png"  width="300" alt="Jaccard Top‑5 Plain"  />
-  <img src="benchmark_plots/jaccard_avg_web_top5.png"    width="300" alt="Jaccard Top‑5 Web"    />
-  <img src="benchmark_plots/jaccard_avg_custom_top5.png" width="300" alt="Jaccard Top‑5 Custom" />
+  <img width="1000" height="600" alt="jaccard_avg_plain_top5" src="https://github.com/user-attachments/assets/c42883b3-ba65-4cda-9170-87ed0b0433e7" />
+  <img width="1000" height="600" alt="jaccard_avg_web_top5" src="https://github.com/user-attachments/assets/d9ea9d1e-cc65-4ddf-ba12-5f19d2a5499f" />
+  <img width="1000" height="600" alt="jaccard_avg_custom_top5" src="https://github.com/user-attachments/assets/7823ce28-253e-4c31-84e0-ee31d413dbe7" />
 </p>
 *Figure 2.* Jaccard similarity of top‑5 result sets (InvertedIndex vs PostgreSQL).
 
