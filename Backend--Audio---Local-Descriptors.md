@@ -2,7 +2,8 @@
 
 This section describes the complete development pipeline for implementing **content-based similarity search in audio**, using local descriptors (MFCC) and efficient indexing strategies. The system replicates the visual pipeline, adapted to the audio domain, and meets all requirements of the project guidelines.
 ## ｡𖦹°‧ Flowchart 
-<img width="747" height="843" alt="image" src="https://github.com/user-attachments/assets/e0a5f110-a4eb-47f0-ae9e-8535ad756374" />
+<img width="732" height="595" alt="image" src="https://github.com/user-attachments/assets/0d927dc8-1758-4dfb-8a6a-938f03247996" />
+
 
 ---
 
