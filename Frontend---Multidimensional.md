@@ -172,13 +172,7 @@ In our case, we faced this phenomenon when increasing the number of **visual wor
 
 We noticed:
 
-| Metric                         | K=100 (Inverted) | K=1000 (Inverted + PCA) |
-|-------------------------------|------------------|--------------------------|
-| Top score (on same query)     | **0.8734**       | 0.7906                   |
-| Inference time (full set)     | 0.61s            | 3.79s                    |
-| Number of candidates          | 44397            | 44021                    |
-
-Despite having the same candidate pool, the **similarity scores dropped** for `K=1000`, and **search time increased**.
+<img width="1074" height="531" alt="image" src="https://github.com/user-attachments/assets/efeebb91-2ac2-4eb1-919b-e015ce15765d" />
 
 ---
 
