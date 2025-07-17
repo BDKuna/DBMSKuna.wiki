@@ -23,7 +23,5 @@ Traditional retrieval systems often rely on metadata or keyword matching. Howeve
 
 To unify these under a single framework, we need a **multimodal database** that allows:
 - Indexing and retrieving content from different modalities
-- Using specialized pipelines while maintaining a unified retrieval interface
-- Supporting complex queries where multiple modalities are involved (e.g., "find audio tracks similar to this image")
+- Using specialized pipelines for each topic
 
-By integrating these domains, we simulate real-world scenarios like multimedia search engines (Google Images, Shazam, Spotify recommendations), where users search and explore using content rather than labels.
