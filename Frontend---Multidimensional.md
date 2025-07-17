@@ -6,7 +6,8 @@ This section presents the complete backend development for **content-based image
 
 ## 👜 Dataset & Preprocessing
 
-* **Dataset**: [Fashion Product Images Dataset (Kaggle)](https://www.kaggle.com/datasets)(https://www.kaggle.com/datasets)
+* **Dataset**: [Fashion Product Images Dataset (Kaggle)](https://www.kaggle.com/datasets)
+
 * **Implemented in**: `extract_sift.py`, `image_utils.py`
 
 ```python
