@@ -171,9 +171,6 @@ In our case, we faced this phenomenon when increasing the number of **visual wor
 - With **K=100**, TF-IDF vectors have only 100 dimensions.
 - With **K=1000**, vectors become **10x larger**, increasing sparsity and noise.
 
-We noticed:
-
-<img width="1074" height="531" alt="image" src="https://github.com/user-attachments/assets/efeebb91-2ac2-4eb1-919b-e015ce15765d" />
 
 ---
 
@@ -187,6 +184,9 @@ To address this, we applied **PCA** (Principal Component Analysis) to reduce the
 pca = PCA(n_components=128)
 tfidf_reduced = pca.fit_transform(tfidf_matrix)
 ```
+We noticed:
+
+<img width="1074" height="531" alt="image" src="https://github.com/user-attachments/assets/efeebb91-2ac2-4eb1-919b-e015ce15765d" />
 
 ## 🔹 Potential Optimizations
 
