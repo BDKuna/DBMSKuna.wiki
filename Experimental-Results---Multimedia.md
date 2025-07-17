@@ -1,91 +1,57 @@
-# 🧪 6. Experimentation
+# 🧪 6. Multimedia Search Experiments
 
-> In this section we present the performance experiments according to the rubric:  
-> – Comparative tables and charts  
-> – Critical analysis of results (performance, accuracy, scalability)
-
----
-
-## 6.1 Multidimensional Index Experiment
-
-**Objective:** Compare the performance of KNN‑Sequential, KNN‑RTree and KNN‑HighD for K‑NN (K=8) queries over collections of varying sizes.
-
-> **Datasets used:**  
-> N ∈ {1000, 2000, 4000, 8000, 16000, 32000, 64000}
-
-### 6.1.1 Tabular Results
-
-| N      | Sequential (s) | RTree (s) | HighD (s) |
-|-------:|---------------:|----------:|----------:|
-| 1000   | `...`          | `...`     | `...`     |
-| 2000   | `...`          | `...`     | `...`     |
-| 4000   | `...`          | `...`     | `...`     |
-| 8000   | `...`          | `...`     | `...`     |
-| 16000  | `...`          | `...`     | `...`     |
-| 32000  | `...`          | `...`     | `...`     |
-| 64000  | `...`          | `...`     | `...`     |
-| **…**  | **…**          | **…**     | **…**     |
-
-### 6.1.2 Graphical Results
-
-![Execution Time vs N (linear)](/images/knn_multidim_line.png)  
-*Figure 1. Execution time (seconds) vs dataset size (N).*
-
-![Execution Time vs N (log)](/images/knn_multidim_log.png)  
-*Figure 2. Execution time in logarithmic scale.*
-
-### 6.1.3 Analysis
-
-> **Insert your critical analysis here**, discussing:  
-> – How the sequential method scales compared to RTree and HighD  
-> – Impact of the index structure on the number of comparisons  
-> – Effects of dimensionality and the curse of dimensionality  
-> – Performance vs. scalability trade‑offs (speed‑up factors at maximum N)
+> In this section we evaluate the performance of our multimedia retrieval methods (images and audio) using KNN‑Sequential, KNN‑Inverted Index, and KNN‑HNSW (FAISS).  
+> – Comparative charts  
+> – Critical observations and conclusions
 
 ---
 
-## 6.2 Text Indexing Experiment
+## 6.3 Image Retrieval Experiment
 
-**Objective:** Contrast “MyIndex” (our SPIMI‑based inverted index) against PostgreSQL’s full‑text search (GIN + `ts_rank`).
+**Objective:** Measure search time of three KNN approaches on image feature vectors.
 
-> **Datasets used:**  
-> N ∈ {1000, 2000, 4000, 8000, 16000, 32000, 64000}
+> **Dataset sizes (N):** 1000, 2000, 4000, 8000, 16000, 32000, 44417
 
-### 6.2.1 Tabular Results
+### 6.3.1 Graphical Results
 
-| N      | MyIndex (s)   | PostgreSQL (s) |
-|-------:|--------------:|---------------:|
-| 1000   | `...`         | `...`          |
-| 2000   | `...`         | `...`          |
-| 4000   | `...`         | `...`          |
-| 8000   | `...`         | `...`          |
-| 16000  | `...`         | `...`          |
-| 32000  | `...`         | `...`          |
-| 64000  | `...`         | `...`          |
-| **…**  | **…**         | **…**          |
+![KNN Image Search Time vs N](/images/knn_images_search_time.png)  
+*Figure 1. Search time (seconds) vs dataset size for image retrieval.*
 
-### 6.2.2 Graphical Results
+### 6.3.2 Observations
 
-![Text Search Time vs N (linear)](/images/text_index_line.png)  
-*Figure 3. Text search time vs dataset size.*
+> – **Sequential**: grows linearly from 0.322 s to 14.789 s.  
+> – **Inverted**: near‑constant low latency (0.006 s–0.115 s).  
+> – **HNSW (FAISS)**: moderate growth, from 0.015 s to 2.386 s.  
+> – At N = 44417, inverted index is ~130× faster than sequential.  
+> – HNSW outperforms sequential by ~6× at large N but lags inverted by ~20×.
 
-![Text Search Time vs N (log)](/images/text_index_log.png)  
-*Figure 4. Text search time in logarithmic scale.*
+### 6.3.3 Conclusions
 
-### 6.2.3 Analysis
-
-> **Insert your critical analysis here**, covering:  
-> – Result quality: do both methods return the same documents?  
-> – Performance differences for small vs. large N  
-> – Effect of ranking function (`ts_rank` vs. cosine similarity)  
-> – Observations on scalability and PostgreSQL internals (GIN vs. GiST)
+> The inverted‑index approach delivers the best performance and scalability for image retrieval, maintaining sub‑100 ms responses even at tens of thousands of items. HNSW (FAISS) offers a balance of speed and approximate accuracy, while brute‑force sequential search becomes impractical beyond a few thousand images.
 
 ---
 
-## 6.3 Conclusions and Future Work
+## 6.4 Audio Retrieval Experiment
 
-> **Summarize the key findings** and propose future directions:  
-> – Index construction optimizations (e.g. bucket layout, parallel SPIMI)  
-> – Integration of pgVector/Faiss for multimedia search  
-> – Strategies to mitigate the curse of dimensionality  
-> – UX improvements for presenting search results
+**Objective:** Compare KNN search times on audio features using the same three methods.
+
+> **Dataset sizes (N):** 1000, 2000, 3000, 4000, 5000, 6000, 7994
+
+### 6.4.1 Graphical Results
+
+![KNN Audio Search Time vs N](/images/knn_audio_search_time.png)  
+*Figure 2. Search time (seconds) vs dataset size for audio retrieval.*
+
+### 6.4.2 Observations
+
+> – **Sequential**: increases from 0.364 s to 2.942 s.  
+> – **Inverted**: stable around 0.020 s–0.028 s.  
+> – **HNSW (FAISS)**: grows from 0.019 s to 0.094 s.  
+> – Inverted index outperforms FAISS by ~2× at higher N.  
+> – Both inverted and HNSW drastically reduce latency compared to sequential.
+
+### 6.4.3 Conclusions
+
+> The inverted‑index method again shows the lowest constant‑time performance, making it highly suitable for real‑time audio search. FAISS (HNSW) provides slightly higher approximation quality at the cost of increased query time. Sequential KNN is not viable for large‑scale audio retrieval.
+
+---
