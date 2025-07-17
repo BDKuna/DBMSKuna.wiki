@@ -152,37 +152,48 @@ D, I = faiss_index.search(query_vec, top_k)
 
 ---
 
-## ⚖️ Benchmarking
 
-> Implemented in: `benchmark_knn.py`
+## 🧠 Curse of Dimensionality in Image Retrieval
 
-### Methods Compared:
+The **curse of dimensionality** refers to the various problems that arise when data lives in a high-dimensional space, such as:
 
-* `Sequential TF-IDF KNN`
-* `Inverted Index TF-IDF KNN`
-* `FAISS HNSW`
+- Sparsity of feature vectors
+- Increased distance between points (loss of discrimination)
+- Inefficient indexing and similarity search
 
-```bash
-N = 1000  | Sec: 0.422s | Inv: 0.045s | FAISS: 0.021s
-N = 2000  | Sec: 0.812s | Inv: 0.051s | FAISS: 0.023s
-...
-```
-
-* Performance recorded across different dataset sizes.
-* FAISS showed best scalability.
+In our case, we faced this phenomenon when increasing the number of **visual words** (`K`) in our **Bag of Visual Words + TF-IDF** pipeline.
 
 ---
 
-## ⚠️ Limitations & Optimization
+### 📌 Experiment: Increasing K from 100 to 1000
 
-### 🔹 Curse of Dimensionality
+- With **K=100**, TF-IDF vectors have only 100 dimensions.
+- With **K=1000**, vectors become **10x larger**, increasing sparsity and noise.
 
-* Visual words histograms (e.g., K=1000) yield high-dimensional vectors.
-* Cosine similarity loses precision in sparse spaces.
-* Indexing cost increases significantly.
-* The same limitation applies to **audio TF-IDF histograms**, especially when using high-resolution MFCC bins.
+We noticed:
 
-### 🔹 Potential Optimizations
+| Metric                         | K=100 (Inverted) | K=1000 (Inverted + PCA) |
+|-------------------------------|------------------|--------------------------|
+| Top score (on same query)     | **0.8734**       | 0.7906                   |
+| Inference time (full set)     | 0.61s            | 3.79s                    |
+| Number of candidates          | 44397            | 44021                    |
+
+Despite having the same candidate pool, the **similarity scores dropped** for `K=1000`, and **search time increased**.
+
+---
+
+### 🔄 Dimensionality Reduction with PCA
+
+To address this, we applied **PCA** (Principal Component Analysis) to reduce the 1000-D TF-IDF vectors to 128 dimensions.
+
+> 📄 *Implemented in:* `pca_knn.py`
+
+```python
+pca = PCA(n_components=128)
+tfidf_reduced = pca.fit_transform(tfidf_matrix)
+```
+
+## 🔹 Potential Optimizations
 
 1. **SPIMI (Single-Pass In-Memory Indexing)**:
 
