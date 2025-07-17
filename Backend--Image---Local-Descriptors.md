@@ -54,7 +54,7 @@ kmeans.fit(descriptor_matrix)
 
 ## 🔹 Image Representation: Bag of Visual Words (BoVW)
 
-> Implemented in: `build_histograms.py`
+> Implemented in: `build_histograms.py` and after that run `merge_histograms.py`
 
 ```python
 words = kmeans.predict(desc)
