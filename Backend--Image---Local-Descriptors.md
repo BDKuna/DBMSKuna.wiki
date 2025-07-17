@@ -154,7 +154,7 @@ D, I = faiss_index.search(query_vec, top_k)
 ---
 
 
-## 🧠 Curse of Dimensionality in Image Retrieval
+## ⚠️ Curse of Dimensionality in Image Retrieval
 
 The **curse of dimensionality** refers to the various problems that arise when data lives in a high-dimensional space, such as:
 
