@@ -14,7 +14,7 @@
 
 ### 6.3.1 Graphical Results
 
-![KNN Image Search Time vs N](/images/knn_images_search_time.png)  
+<img width="989" height="617" alt="imagen" src="https://github.com/user-attachments/assets/07238188-ccb1-4e64-98c9-0f106d450737" />
 *Figure 1. Search time (seconds) vs dataset size for image retrieval.*
 
 ### 6.3.2 Observations
@@ -39,7 +39,7 @@
 
 ### 6.4.1 Graphical Results
 
-![KNN Audio Search Time vs N](/images/knn_audio_search_time.png)  
+<img width="989" height="590" alt="imagen" src="https://github.com/user-attachments/assets/272ed14b-2fec-4498-861b-5eac68c689cc" />
 *Figure 2. Search time (seconds) vs dataset size for audio retrieval.*
 
 ### 6.4.2 Observations
