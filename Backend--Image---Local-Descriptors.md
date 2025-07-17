@@ -2,7 +2,7 @@
 
 This section presents the complete backend development for **content-based image retrieval (CBIR)** using **SIFT descriptors**, the **Bag of Visual Words model**, **TF-IDF weighting**, and multiple **KNN search strategies** (sequential, inverted index, and FAISS-HNSW). The system is fully implemented over the **Fashion Product Images Dataset**.
 
-## Flowchart:
+## ｡𖦹°‧ Flowchart 
 <img width="804" height="659" alt="image" src="https://github.com/user-attachments/assets/bd4d5c9f-b178-403b-aa24-c765d95ceec6" />
 
 ---
