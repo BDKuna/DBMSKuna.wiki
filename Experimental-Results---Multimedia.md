@@ -31,7 +31,7 @@
 
 ---
 
-## 6.4 Audio Retrieval Experiment
+## 7.4 Audio Retrieval Experiment
 
 **Objective:** Compare KNN search times on audio features using the same three methods.
 
