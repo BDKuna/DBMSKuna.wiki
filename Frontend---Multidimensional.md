@@ -8,7 +8,7 @@ This section presents the complete backend development for **content-based image
 
 * **Dataset**: [Fashion Product Images Dataset (Kaggle)](https://www.kaggle.com/datasets)
 
-* **Implemented in**: `extract_sift.py`, `image_utils.py`
+> **Implemented in**: `extract_sift.py`, `image_utils.py`
 
 ```python
 # Validate and resize images
