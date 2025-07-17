@@ -55,3 +55,37 @@
 > The inverted‑index method again shows the lowest constant‑time performance, making it highly suitable for real‑time audio search. FAISS (HNSW) provides slightly higher approximation quality at the cost of increased query time. Sequential KNN is not viable for large‑scale audio retrieval.
 
 ---
+
+## 7.4 Text Retrieval Experiment
+
+**Objective:** Evaluate our custom **InvertedIndex** against PostgreSQL full‑text search (GIN & GiST indexes).
+
+> **Dataset sizes (N):** 1000, 2000, 4000, 6000, 8000, 10000, 14000, 14828
+
+### 7.4.1 Graphical Results
+
+<p float="left">
+  <img src="benchmark_plots/time_plain.png"  width="300" alt="time_plain"  />
+  <img src="benchmark_plots/time_web.png"    width="300" alt="time_web"    />
+  <img src="benchmark_plots/time_custom.png" width="300" alt="time_custom" />
+</p>
+*Figure 1.* Search time (ms) vs dataset size for **plain**, **web**, and **custom** query modes.
+
+<p float="left">
+  <img src="benchmark_plots/jaccard_avg_plain_top5.png"  width="300" alt="Jaccard Top‑5 Plain"  />
+  <img src="benchmark_plots/jaccard_avg_web_top5.png"    width="300" alt="Jaccard Top‑5 Web"    />
+  <img src="benchmark_plots/jaccard_avg_custom_top5.png" width="300" alt="Jaccard Top‑5 Custom" />
+</p>
+*Figure 2.* Jaccard similarity of top‑5 result sets (InvertedIndex vs PostgreSQL).
+
+### 7.4.2 Observations
+
+> – **Latency:** PostgreSQL+GIN remains under 10 ms up to 15 k docs; InvertedIndex rises from ~7 ms to ~30 ms.  
+> – **Ranking:** `ts_rank_cd` adds ~10–20 % overhead vs `ts_rank`; the **custom** bag‑of‑words mode is the slowest.  
+> – **Index type:** GiST is ~5–6 ms vs GIN’s ~3–5 ms (mid‑sized N).  
+> – **Result quality:** Exact‑match ≈ 0 %; Jaccard drops from ~0.13 at N=1 000 to ~0.05 at N≈15 k.  
+> – **Scalability:** PostgreSQL’s sublinear growth contrasts with InvertedIndex’s linear behaviour.
+
+### 7.4.3 Conclusions
+
+> PostgreSQL full‑text search (GIN + `ts_rank`) outperforms our custom index by ~3–15×. Its ranking (term frequency, cover density) yields low overlap (Jaccard ~0.1 → 0.05) with a pure TF‑IDF approach. For production-scale retrieval (>10 k docs), prefer PostgreSQL; the custom index can serve small corpora but needs richer scoring (proximity, phrase handling) to match PostgreSQL’s relevance.
