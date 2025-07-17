@@ -1,4 +1,4 @@
-# 🧪 6. Multimedia Search Experiments
+# 🧪 7. Multimedia Search Experiments
 
 > In this section we evaluate the performance of our multimedia retrieval methods (images and audio) using KNN‑Sequential, KNN‑Inverted Index, and KNN‑HNSW (FAISS).  
 > – Comparative charts  
