@@ -1,5 +1,9 @@
 Here we will explain the algorithm to preprocess a big number of texts to make queries by similarity.
 
+# FlowChart
+
+<img width="959" height="433" alt="image" src="https://github.com/user-attachments/assets/6e78f919-5809-4e5f-999d-d0727ded54c0" />
+
 # Dataset
 
 We choose the dataset [www.kaggle.com/datasets/cryptexcode/mpst-movie-plot-synopses-with-tags](MPST: Movie Plot Synopses with Tags). It has a big compendium of movies with sinopsis which would help us to verify easily if the algorithm is going well.
