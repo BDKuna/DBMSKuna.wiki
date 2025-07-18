@@ -250,6 +250,7 @@ This section explains the steps required to run the **image**
 - visual_index.py
 - knn_invertido_tfidf_stop.py
 - benchmark_knn.py
+
 📌 Make sure to configure paths and K (visual words) consistently across scripts.
 If you see a library that wasn't in the requirements, we're sorry, please install it with pip.
 ---
