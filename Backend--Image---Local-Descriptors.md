@@ -232,5 +232,26 @@ This backend supports efficient content-based image retrieval by:
 
 > All data structures (`descriptors/`, `visual_words_k.pkl`, `histograms_k.pkl`, `tfidf_k.pkl`, `inverted_index_k.pkl`) are stored persistently and reused for search.
 
+
+---
+
+## ⚙️ Setup and Execution Guide
+
+This section explains the steps required to run the **image**
+- python image_utils.py
+- python extract_sift.py
+- python build_visual_dictionary.py
+- python train_kmeans.py
+- python build_histograms.py
+- python merge_histograms.py
+- python tf_idf.py
+- python knn_secuencial_tfidf.py
+- python build_inverted_index.py
+- This module contains the VisualInvertedIndex class
+   visual_index.py
+- knn_invertido_tfidf_stop.py
+- benchmark_knn.py
+📌 Make sure to configure paths and K (visual words) consistently across scripts.
+If you see a library that wasn't in the requirements, we're sorry, please install it with pip.
 ---
 
