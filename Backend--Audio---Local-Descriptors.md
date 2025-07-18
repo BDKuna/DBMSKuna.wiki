@@ -248,5 +248,22 @@ Current approach uses MFCCs, which are interpretable but limited in expressivene
 - Use wav2vec 2.0 or Hubert embeddings for semantic-aware audio search.
 - Combine MFCC-based BoAW with transformer-based embeddings for hybrid retrieval (e.g., weighted late fusion).
 
+## The following steps describe the full pipeline for audio-based content retrieval:
+
+- python extract_mfcc_audio.py
+- python build_audio_codebook.py
+- python build_audio_histograms.py
+- python tf_idf_audio.py
+- python build_audio_index.py
+- audio_utils.py
+- python knn_secuencial.py
+- python build_audio_inverted_index.py
+- audio_index.py
+- python knn_invertido_audio.py
+- python knn_faiss_audio.py
+- python benchmark_knn_audio.py
+
+#### 📌 Make sure that the audio files are preprocessed consistently and the same K (number of acoustic words) is used throughout.
+### If you see a library that wasn't in the requirements, we're sorry, please install it with pip.
 
 ---
