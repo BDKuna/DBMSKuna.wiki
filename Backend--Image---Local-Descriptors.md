@@ -247,8 +247,7 @@ This section explains the steps required to run the **image**
 - python tf_idf.py
 - python knn_secuencial_tfidf.py
 - python build_inverted_index.py
-- This module contains the VisualInvertedIndex class
-   visual_index.py
+- visual_index.py
 - knn_invertido_tfidf_stop.py
 - benchmark_knn.py
 📌 Make sure to configure paths and K (visual words) consistently across scripts.
