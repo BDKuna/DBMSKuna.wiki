@@ -248,5 +248,21 @@ Current approach uses MFCCs, which are interpretable but limited in expressivene
 - Use wav2vec 2.0 or Hubert embeddings for semantic-aware audio search.
 - Combine MFCC-based BoAW with transformer-based embeddings for hybrid retrieval (e.g., weighted late fusion).
 
+---
 
+## ⚙️ Setup and Execution Guide
+
+This section explains the steps required to run the **image**
+- python image_utils.py
+- python extract_sift.py
+- python build_visual_dictionary.py
+- python train_kmeans.py
+- python build_histograms.py
+- python merge_histograms.py
+- python tf_idf.py
+- python knn_secuencial_tfidf.py
+- python build_inverted_index.py
+- # This module contains the VisualInvertedIndex class
+   visual_index.py
+- 
 ---
