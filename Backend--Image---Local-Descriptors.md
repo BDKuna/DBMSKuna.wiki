@@ -252,6 +252,6 @@ This section explains the steps required to run the **image**
 - benchmark_knn.py
 
 #### 📌 Make sure to configure paths and K (visual words) consistently across scripts.
-If you see a library that wasn't in the requirements, we're sorry, please install it with pip.
+#### If you see a library that wasn't in the requirements, we're sorry, please install it with pip.
 ---
 
